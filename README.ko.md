@@ -6,7 +6,7 @@
 
 OPNX.Lib와 OPNX.UI를 사용해 RTSP 멀티뷰 플레이어, WebRTC 브라우저 영상 재생, 녹화·이벤트 타임라인, WPF 컨트롤 갤러리, 시스템 리소스 모니터링, TCP·Named Pipe·SharedMemory 통신(IPC), 인메모리 EntityStore CRUD를 구현하는 실행 예제를 제공합니다. Windows 데스크톱 영상 UI와 통신 기능을 평가하고 사용 흐름을 살펴볼 수 있습니다.
 
-RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 컨트롤 갤러리 · 시스템 모니터링 · 프로토콜 채팅 · EntityStore
+RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 2D맵 · 컨트롤 갤러리 · 시스템 모니터링 · 프로토콜 채팅 · EntityStore
 
 [RTSP 뷰어 실행](#rtsp-viewer-실행) · [WebRTC 실행](#webrtc-viewer-실행) · [타임라인 실행](#playback-timeline-실행) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [평가 및 OEM 문의](#상업-라이선스-및-oem-문의)
 
@@ -22,6 +22,7 @@ RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 컨트롤 �
 | [`RtspViewer`](#rtsp-viewer-실행) | <a href="docs/images/rtsp-viewer.png"><img src="docs/images/rtsp-viewer.png" alt="OPNX RtspViewer" width="240"></a> | RTSP 입력, FFmpeg 디코딩, WPF 영상 표시, 카메라 탐색 및 구성 가능한 MultiView | Windows, .NET 10, 자동 복원되는 x64 FFmpeg 런타임, RTSP 소스 |
 | [`WebRtcViewer`](#webrtc-viewer-실행) | <a href="docs/images/webrtc-viewer.png"><img src="docs/images/webrtc-viewer.png" alt="OPNX WebRtcViewer" width="240"></a> | RTSP → WebRTC → WebView2 / 브라우저 영상 재생과 수신 통계 | Windows, .NET 10, WebView2 Runtime, H.264 RTSP 소스 |
 | [`PlaybackTimeline`](#playback-timeline-실행) | <a href="docs/images/playback-timeline.png"><img src="docs/images/playback-timeline.png" alt="OPNX PlaybackTimeline" width="240"></a> | 다채널 녹화 구간, 이벤트, 시간 탐색, 선택 및 타임라인 스타일 | Windows 및 .NET 10 |
+| [`2DMap`](#2dmap-실행) | <a href="docs/images/2d-map.png"><img src="docs/images/2d-map.png" alt="OPNX 2DMap 편집기" width="240"></a> | 도면·도형·이미지·문자·폴리라인·회전·Undo/Redo·JSON | Windows, .NET 10, 프로젝트에 지정된 OPNX.UI.WPF 패키지 |
 | [`ControlGallery`](#control-gallery-실행) | <a href="docs/images/control-gallery.png"><img src="docs/images/control-gallery.png" alt="OPNX ControlGallery" width="240"></a> | 기본·운영 컨트롤, 즉시 테마·강조색 전환, 트리/목록 검색·페이징 | Windows 및 .NET 10 |
 | [`SystemMonitoring`](#system-monitoring-실행) | <a href="docs/images/system-monitoring.png"><img src="docs/images/system-monitoring.png" alt="OPNX SystemMonitoring" width="240"></a> | OPNX.UI 기반 로컬 CPU·메모리·프로세스·네트워크·디스크·GPU 모니터링 | Windows 및 .NET 10 |
 | [`ProtocolChat`](#protocol-chat-실행) | — | TCP / Named Pipe / SharedMemory의 공통 채팅·요청응답·시간 초과·취소 | .NET 10, SharedMemory는 Windows 필요 |
@@ -46,9 +47,11 @@ RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 컨트롤 �
 - `OPNX.Samples.ProtocolChat`: OPNX.Lib의 TCP, Named Pipe, SharedMemory에서 패킷과 메시지 처리를 공유하는 콘솔 채팅 샘플입니다.
 - `OPNX.Samples.EntityStore`: OPNX.Lib의 메모리 기반 엔티티 CRUD, 조회, 복사/업데이트, 변경 이벤트를 사용하는 콘솔 EntityStore 샘플입니다.
 
+- `OPNX.Samples.2DMap`: 독립 `Opnx2DMapControl`, 자체 생성 데모 이미지와 NuGet 패키지 참조를 사용하는 영문 WPF 도면 편집기입니다.
+
 ## UI 구성과 조작 흐름
 
-다섯 WPF 샘플은 같은 제목 표시줄, 카드·패널, 상태줄과 OPNX.UI 입력·명령 컨트롤을 사용합니다. 오른쪽 위에서 **OPNX.V Dark / Graphite / Light** 테마와 **Blue / Teal / Amber** 강조색을 즉시 전환합니다. `src/Shared/Themes/SampleTheme.cs`와 `Controls.xaml`을 링크하며 OPNX.V 프로젝트를 참조하지 않습니다. 화면의 버튼 이름은 실제 UI와 맞춰 영문으로 표기했습니다.
+기존 다섯 WPF 샘플은 같은 제목 표시줄, 카드·패널, 상태줄과 OPNX.UI 입력·명령 컨트롤을 사용합니다. 오른쪽 위에서 **OPNX.V Dark / Graphite / Light** 테마와 **Blue / Teal / Amber** 강조색을 즉시 전환합니다. `src/Shared/Themes/SampleTheme.cs`와 `Controls.xaml`을 링크하며 OPNX.V 프로젝트를 참조하지 않습니다. 화면의 버튼 이름은 실제 UI와 맞춰 영문으로 표기했습니다.
 
 | 화면 | 배치와 역할 | 먼저 해볼 동작 |
 | --- | --- | --- |
@@ -163,6 +166,22 @@ OPNX.Lib의 RTSP-over-TCP 수신과 WebRTC H.264 송출을 연결하고, WebView
 dotnet run --project src/OPNX.Samples.PlaybackTimeline
 ```
 
+## 2DMap 실행
+
+![OPNX 2DMap 편집기](docs/images/2d-map.png)
+
+WPF 2D맵 컨트롤을 사용하는 독립 도면 편집 예제입니다. 프로젝트에 지정된 OPNX.UI.WPF NuGet 패키지를 사용합니다.
+
+```powershell
+dotnet run --project src/OPNX.Samples.2DMap
+```
+
+- **Background**로 배경을 지정하고 도형·이미지·문자·SVG 경로·**Polyline**을 추가합니다. 데모 도면과 카메라 경로는 샘플에서 생성하며 카메라·GIS 키·DB가 필요하지 않습니다.
+- 도형 목록에서 Polyline을 선택하고 **Add item**을 누른 뒤 꼭짓점을 클릭합니다. **Finish line**, Enter 또는 더블클릭으로 완료하고 **Cancel line** / Esc로 취소합니다. Backspace는 마지막 꼭짓점을 지웁니다.
+- 아이템과 크기·회전 핸들을 드래그합니다. 오른쪽 속성창과 **Apply properties**, 쌓임 순서·잠금·Undo/Redo·깜빡임 기능을 사용합니다.
+- 휠은 커서 기준 줌입니다. 빈 영역·가운데 버튼 또는 Space+드래그로 이동하고 **Fit to view**·**100%**로 보기를 조절합니다. **Edit mode**로 편집을 켜고 끕니다.
+- **Save** / **Open**은 이미지를 내장하는 `.opnxmap` JSON을 사용합니다. 독립 샘플에는 V 전용 장치 연결·알람·서버 저장·영상 팝업을 포함하지 않습니다.
+
 ## Control Gallery 실행
 
 ![OPNX Control Gallery](docs/images/control-gallery.png)
@@ -229,7 +248,7 @@ dotnet run --project src/OPNX.Samples.EntityStore
 
 ## 공통 UI 구성
 
-다섯 WPF 샘플은 `src/Shared/Themes`의 공통 Brush 팔레트와 컨트롤 Style을 공유하며 오른쪽 위에서 테마와 강조색을 전환합니다. RTSP 뷰어는 소스 패널·배치 도구·고정 상태줄을 사용하고 등록 창과 영상 헤더에도 같은 팔레트를 적용합니다. 영상 Surface는 검정 배경을 유지합니다. Timeline은 재생·선택 결과를 중심 작업 공간에 두고 크기·표시·색상 설정을 오른쪽 패널에 배치합니다. 테마 변경 시 타임라인 데이터·선택·재생 상태는 유지합니다. 녹화 색상도 라이트·다크 모드에 맞춰 대비를 조절하며 현재 패키지의 고정된 Timeline 헤더 글자색은 샘플에서 보완합니다.
+기존 다섯 WPF 샘플은 `src/Shared/Themes`의 공통 Brush 팔레트와 컨트롤 Style을 공유하며 오른쪽 위에서 테마와 강조색을 전환합니다. RTSP 뷰어는 소스 패널·배치 도구·고정 상태줄을 사용하고 등록 창과 영상 헤더에도 같은 팔레트를 적용합니다. 영상 Surface는 검정 배경을 유지합니다. Timeline은 재생·선택 결과를 중심 작업 공간에 두고 크기·표시·색상 설정을 오른쪽 패널에 배치합니다. 테마 변경 시 타임라인 데이터·선택·재생 상태는 유지합니다. 녹화 색상도 라이트·다크 모드에 맞춰 대비를 조절하며 현재 패키지의 고정된 Timeline 헤더 글자색은 샘플에서 보완합니다.
 
 ## FFmpeg 네이티브 바이너리
 
@@ -243,14 +262,16 @@ WebRtcViewer·PlaybackTimeline·ControlGallery·SystemMonitoring에는 FFmpeg �
 
 ## 패키지 의존성
 
-모든 샘플은 로컬 OPNX 소스 프로젝트가 아니라 공개된 NuGet 패키지를 사용합니다.
+모든 샘플은 로컬 OPNX 소스 프로젝트 대신 NuGet 패키지를 참조합니다.
 
-- `OPNX.Lib`: `0.1.0-preview.20261106.3`
-- `OPNX.UI.WPF`: `0.1.0-preview.20261107.1`
+- `OPNX.Lib`: `0.1.0-preview.20261119.1`
+- `OPNX.UI.WPF`: `0.1.0-preview.20261119.3`
 
 - `Microsoft.Web.WebView2`: `1.0.4258.31` — WebRtcViewer 전용이며 WebView2 Runtime은 별도로 필요합니다.
 
-OPNX 패키지 버전은 [Directory.Build.props](Directory.Build.props)에서 중앙 관리하고 WebView2 SDK 버전은 WebRtcViewer 프로젝트에 지정합니다.
+OPNX 기본 패키지 버전은 [Directory.Build.props](Directory.Build.props)에서 중앙 관리하고 WebView2 SDK 버전은 WebRtcViewer 프로젝트에 지정합니다.
+
+`2DMap`도 같은 중앙 UI 버전을 사용하며 Lib는 해당 UI 패키지를 통해 간접 참조합니다.
 
 ## 평가와 코드 활용 범위
 
@@ -262,12 +283,13 @@ OPNX 패키지 버전은 [Directory.Build.props](Directory.Build.props)에서 �
 
 ## 최신 SDK와 샘플 버전
 
-이 저장소는 위에 명시된 공개 패키지 버전으로 실행하는 일곱 개의 샘플을 제공합니다. 최신 Lib·UI 소스의 모든 기능을 포함하지 않습니다.
+이 저장소는 NuGet 패키지로 실행하는 8개 샘플을 제공합니다. 선택한 버전에 따라 사용할 수 있는 API가 달라지며 최신 Lib·UI 소스의 모든 기능을 포함하지는 않습니다.
 
 | 현재 SDK 소스의 기능 | 이 샘플 저장소 |
 | --- | --- |
 | RTSP 입력·디코딩·MultiView | `RtspViewer` |
 | 다채널 재생 타임라인 | `PlaybackTimeline` |
+| SkiaSharp 2D 도면·아이템 편집·폴리라인 | `2DMap` |
 | TCP / Named Pipe / SharedMemory 메시지 송수신 | `ProtocolChat` |
 | 메모리 EntityStore CRUD | 고정 패키지 API를 사용하는 `EntityStore` |
 | WebRTC 미디어 송출·Kestrel 시그널링 | `WebRtcViewer`: H.264 영상과 로컬 브라우저 시그널링 |

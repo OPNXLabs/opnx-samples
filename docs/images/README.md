@@ -20,3 +20,9 @@ Both READMEs use the same current assets. No real camera endpoints, credentials,
 한영 README는 같은 최신 이미지를 사용합니다. 새 샘플 캡처에는 실제 카메라 주소·인증정보·비공개 영상·임시 플레이어 URL이 없습니다. 갤러리 IP 주소는 기본 예제 데이터입니다. 교체할 때 링크와 렌더링을 확인하세요.
 
 The starting-point table shows five 240px previews linked to the original images. Run sections also include the representative screenshots; ControlGallery retains its additional tree capture. Console samples have no preview. / 선택 표에는 원본 이미지로 연결되는 240px 미리보기 5개를 넣고, 상세 실행 안내에도 대표 화면을 첨부합니다. ControlGallery의 트리 보조 화면은 유지하며 콘솔 샘플에는 미리보기를 넣지 않습니다.
+
+## 2DMap preview / 2DMap 미리보기
+
+`2d-map.png` is the actual WPF-rendered Debug verification view captured on 2026-11-19 with the 2DMap sample. It uses the sample's generated floor plan, example camera paths and polyline; it contains no customer floor plan or device credentials. Its 1400 × 960 canvas and teal accent differ from the older Release captures above.
+
+`2d-map.png`는 2026-11-19 2DMap 샘플의 Debug 검증에서 WPF로 렌더링한 화면입니다. 자체 생성 도면·카메라 경로·폴리라인을 사용하며 고객 도면이나 장치 인증정보를 포함하지 않습니다. 1400 × 960 크기와 Teal 강조색으로 위의 기존 Release 캡처와 구분합니다.

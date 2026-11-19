@@ -8,23 +8,25 @@ The OPNX Samples license applies only to OPNX-owned sample code and documentatio
 
 ### OPNX.Lib
 
-- Version: `0.1.0-preview.20261106.3`
+- Version: `0.1.0-preview.20261119.1`
 - Repository: [OPNXLabs/opnx-lib](https://github.com/OPNXLabs/opnx-lib)
 - License: OPNX source-available license
-- Used by: all sample projects
+- Used by: sample projects directly or transitively; `2DMap` follows its UI package manifest
 
 ### OPNX.UI.WPF
 
-- Version: `0.1.0-preview.20261107.1`
+- Version: `0.1.0-preview.20261119.3`
 - Repository: [OPNXLabs/opnx-ui](https://github.com/OPNXLabs/opnx-ui)
 - License: OPNX source-available license
-- Used by: `OPNX.Samples.RtspViewer`, `OPNX.Samples.PlaybackTimeline`, `OPNX.Samples.ControlGallery`, `OPNX.Samples.SystemMonitoring`, `OPNX.Samples.WebRtcViewer`
+- Used by: `OPNX.Samples.RtspViewer`, `OPNX.Samples.PlaybackTimeline`, `OPNX.Samples.ControlGallery`, `OPNX.Samples.SystemMonitoring`, `OPNX.Samples.WebRtcViewer`, `OPNX.Samples.2DMap`
 
 Users must review the license and third-party notices distributed with each OPNX package. Publishing these samples does not expand the rights granted by those packages.
 
+`OPNX.Samples.2DMap` uses the central UI version and obtains Lib transitively. Check the restored UI package manifest and notices for its exact dependency graph.
+
 ## Version Scope
 
-The versions above match `Directory.Build.props` and the sample project references. These packages use FFmpeg.AutoGen 9.0.1.1 and include WebRTC dependencies through the aggregate Lib package. Match the native runtimes to the exact restored dependency graph.
+The default versions above match `Directory.Build.props`; the sample projects use those defaults. These packages use FFmpeg.AutoGen 9.0.1.1 and include WebRTC dependencies through the aggregate Lib package. Match the native runtimes to the exact restored dependency graph.
 
 Preserve ASP.NET Core notices and distinguish the MIT DataChannelDotnet wrapper from native libdatachannel (MPL-2.0) and OpenSSL 3 (Apache-2.0). The notices delivered by the exact selected packages remain authoritative.
 
@@ -53,3 +55,9 @@ OPNX.Lib and OPNX.UI.WPF bring additional NuGet and native dependencies. Their p
 ## Microsoft WebView2
 
 `OPNX.Samples.WebRtcViewer` additionally uses Microsoft.Web.WebView2 1.0.4258.31 under the [Microsoft package license](https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.4258.31/License), included as `LICENSE.txt` in that NuGet package. The Microsoft Edge WebView2 Runtime is installed and licensed separately. WebRTC native dependencies (DataChannelDotnet/libdatachannel) are provided through OPNX.Lib; see its bundled third-party notices. This sample does not bundle FFmpeg or copy OPNX.V application code.
+
+## SkiaSharp And 2DMap Artwork
+
+`2DMap` uses SkiaSharp/native Skia through OPNX.UI.WPF and its Lib dependency. Preserve SkiaSharp's MIT license and the native runtime's third-party notices from the exact package versions shipped; see the OPNX.UI and OPNX.Lib notices. No GIS provider SDK, map tiles or browser engine is needed by the map control itself.
+
+The sample generates its own demo floor plan and camera SVG path geometry. Imported floor plans, images and path artwork retain their original rights; embedding bytes in a document does not license their redistribution. Font family names refer to installed fonts; the sample does not distribute Windows font files. The rotation cursor comes from the separately licensed OPNX.UI.WPF package.
