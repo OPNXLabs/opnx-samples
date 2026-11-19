@@ -58,6 +58,6 @@ OPNX.Lib and OPNX.UI.WPF bring additional NuGet and native dependencies. Their p
 
 ## SkiaSharp And 2DMap Artwork
 
-`2DMap` uses SkiaSharp/native Skia through OPNX.UI.WPF and its Lib dependency. Preserve SkiaSharp's MIT license and the native runtime's third-party notices from the exact package versions shipped; see the OPNX.UI and OPNX.Lib notices. No GIS provider SDK, map tiles or browser engine is needed by the map control itself.
+`2DMap` uses SkiaSharp `4.156.0` and, on Windows, `SkiaSharp.NativeAssets.Win32` `4.156.0` through the currently pinned OPNX.UI.WPF/Lib packages. The UI package includes `third_party_licenses/SkiaSharp-MIT.txt` and `third_party_licenses/SkiaSharp-Native-THIRD-PARTY-NOTICES.txt`. Preserve SkiaSharp's MIT license and the native runtime's third-party notices from the exact package versions shipped; see the OPNX.UI and OPNX.Lib notices. No GIS provider SDK, map tiles or browser engine is needed by the map control itself.
 
 The sample generates its own demo floor plan and camera SVG path geometry. Imported floor plans, images and path artwork retain their original rights; embedding bytes in a document does not license their redistribution. Font family names refer to installed fonts; the sample does not distribute Windows font files. The rotation cursor comes from the separately licensed OPNX.UI.WPF package.

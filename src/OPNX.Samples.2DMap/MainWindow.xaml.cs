@@ -52,7 +52,19 @@ public partial class MainWindow : Window
             var content = (FrameworkElement)Content;
             var image = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
             image.Render(content);
-            var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(image));
+            // Use the same 1280 x 960 canvas as the other README previews, preserving the full view.
+            const int previewWidth = 1280, previewHeight = 960;
+            double scale = Math.Min(previewWidth / content.ActualWidth, previewHeight / content.ActualHeight);
+            double width = content.ActualWidth * scale, height = content.ActualHeight * scale;
+            var preview = new DrawingVisual();
+            using (var context = preview.RenderOpen())
+            {
+                context.DrawRectangle(Background, null, new Rect(0, 0, previewWidth, previewHeight));
+                context.DrawImage(image, new Rect((previewWidth - width) / 2, (previewHeight - height) / 2, width, height));
+            }
+            var canvas = new RenderTargetBitmap(previewWidth, previewHeight, 96, 96, PixelFormats.Pbgra32);
+            canvas.Render(preview);
+            var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(canvas));
             using (var stream = File.Create(Path.Combine(folder, "map2d-sample.png"))) encoder.Save(stream);
             File.WriteAllText(Path.Combine(folder, "verification.txt"), "PASS: persistence, embedded assets, undo/redo, validation, zoom anchor, rotated hit testing, polyline drawing/finish/cancel and stroke hit testing.\n");
             Application.Current.Shutdown(0);

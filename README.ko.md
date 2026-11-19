@@ -4,11 +4,11 @@
 
 **C# / .NET 10 기반 영상 스트리밍 및 WPF UI 샘플 모음입니다.**
 
-OPNX.Lib와 OPNX.UI를 사용해 RTSP 멀티뷰 플레이어, WebRTC 브라우저 영상 재생, 녹화·이벤트 타임라인, WPF 컨트롤 갤러리, 시스템 리소스 모니터링, TCP·Named Pipe·SharedMemory 통신(IPC), 인메모리 EntityStore CRUD를 구현하는 실행 예제를 제공합니다. Windows 데스크톱 영상 UI와 통신 기능을 평가하고 사용 흐름을 살펴볼 수 있습니다.
+OPNX.Lib와 OPNX.UI를 사용해 RTSP 멀티뷰 플레이어, WebRTC 브라우저 영상 재생, 녹화·이벤트 타임라인, 2D 도면 편집기, WPF 컨트롤 갤러리, 시스템 리소스 모니터링, TCP·Named Pipe·SharedMemory 통신(IPC), 인메모리 EntityStore CRUD를 구현하는 실행 예제를 제공합니다. Windows 데스크톱 영상 UI와 통신 기능을 평가하고 사용 흐름을 살펴볼 수 있습니다.
 
 RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 2D맵 · 컨트롤 갤러리 · 시스템 모니터링 · 프로토콜 채팅 · EntityStore
 
-[RTSP 뷰어 실행](#rtsp-viewer-실행) · [WebRTC 실행](#webrtc-viewer-실행) · [타임라인 실행](#playback-timeline-실행) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [평가 및 OEM 문의](#상업-라이선스-및-oem-문의)
+[RTSP 뷰어 실행](#rtsp-viewer-실행) · [WebRTC 실행](#webrtc-viewer-실행) · [타임라인 실행](#playback-timeline-실행) · [2DMap 실행](#2dmap-실행) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [평가 및 OEM 문의](#상업-라이선스-및-oem-문의)
 
 
 ## 시작할 샘플을 선택하세요
@@ -58,6 +58,7 @@ RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 2D맵 · 컨
 | **RtspViewer** | 왼쪽 카메라 목록과 `Add camera`, 위쪽 배치 도구, 중앙 MultiView, 아래 상태줄. 카메라 등록 창과 영상 헤더도 공통 테마 적용 | 카메라 등록 → 목록 더블클릭 → 분할·병합 → 휠 줌·우클릭 캡처. `Save layout`/`Restore`는 현재 실행 세션 안에서만 유지 |
 | **WebRtcViewer** | 위쪽 RTSP URL·계정·비밀번호와 `Connect`/`Stop`/`Open browser`, 아래 WebView2 영상·상태·해상도·FPS·수신량 | H.264 소스 연결 → 브라우저 재생 → 외부 브라우저에서도 같은 플레이어 열기. `Stop`은 소스 전체, `Stop player`는 해당 플레이어만 중지 |
 | **PlaybackTimeline** | 위쪽 모의 재생·배속, 중앙 채널별 녹화·이벤트, 아래 선택 정보, 오른쪽 Appearance 패널 | 이벤트 선택 → 시간 범위 이동 → `Simulate play` → 행·막대 높이와 색상 변경. 실제 영상 재생이 아닌 모의 데이터 UI |
+| **2DMap** | 위쪽 도면 도구, 중앙 배경·아이템 편집 영역, 오른쪽 속성창과 아래 상태줄 | Polyline 선택 → Add item → 꼭짓점 클릭 → Finish line → Save/Open. 실제 카메라나 서버 없이 실행 |
 | **ControlGallery** | 입력·선택·날짜/시간·버튼·탐색·진행률·트리/목록·데스크톱 통합을 한 화면의 카드로 구성 | Port 검증 → `Tree mode` 전환 → 검색·페이징 → 알림. 트레이 아이콘은 선택적으로 활성화 |
 | **SystemMonitoring** | 수집 제어와 갱신 시각, CPU·메모리·현재 프로세스·GPU 요약, 네트워크·디스크·GPU 상세 탭 | 1–60초 주기 변경 → 중지·재시작 → 인터페이스 필터. 디스크는 용량이며 누락된 GPU 값은 `N/A` |
 
@@ -70,6 +71,12 @@ RTSP 뷰어 · WebRTC 브라우저 재생 · 재생 타임라인 · 2D맵 · 컨
 이 샘플들은 OPNX.Lib와 OPNX.UI만으로 작은 애플리케이션을 구성하는 방법을 보여주기 위한 예제입니다.
 
 OPNX.V 서버, 저장소, 사용자, 권한, 장치 관리, 녹화 모델에는 의존하지 않습니다.
+
+`OPNX.Samples.2DMap`은 아래 컴포넌트를 사용합니다.
+
+- `OPNX.UI.WPF.Controls.Opnx2DMapControl`: 배경·아이템 편집, 폴리라인, 확대·이동, JSON 저장·복원.
+- `Map2DItem` / `Map2DItemKind`: 도형·이미지·문자·경로와 속성 모델.
+- OPNX.UI 창·버튼·입력 컨트롤과 공통 SampleTheme: 다른 WPF 샘플과 같은 Dark / Blue 기본 화면.
 
 `OPNX.Samples.RtspViewer`는 아래 컴포넌트 사용 흐름을 보여줍니다.
 

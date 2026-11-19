@@ -4,11 +4,11 @@
 
 **C# / .NET 10 samples for video streaming and WPF user interfaces.**
 
-Explore runnable OPNX.Lib and OPNX.UI examples covering a C# RTSP multi-view player, RTSP-to-WebRTC streaming and browser playback, a recording/event playback timeline, WPF controls, system resource monitoring, TCP messaging, Named Pipe and SharedMemory IPC, and in-memory EntityStore CRUD. Use the samples to evaluate Windows desktop video interfaces and communication workflows.
+Explore runnable OPNX.Lib and OPNX.UI examples covering a C# RTSP multi-view player, RTSP-to-WebRTC streaming and browser playback, a recording/event playback timeline, a 2D floor-plan editor, WPF controls, system resource monitoring, TCP messaging, Named Pipe and SharedMemory IPC, and in-memory EntityStore CRUD. Use the samples to evaluate Windows desktop video interfaces and communication workflows.
 
 RTSP viewer · WebRTC browser playback · Playback timeline · 2D map · Control gallery · System monitoring · Protocol chat · EntityStore
 
-[Run the RTSP viewer](#run-rtsp-viewer) · [Run WebRTC](#run-webrtc-viewer) · [Run the timeline](#run-playback-timeline) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [Evaluation and OEM inquiries](#commercial-and-oem-inquiries)
+[Run the RTSP viewer](#run-rtsp-viewer) · [Run WebRTC](#run-webrtc-viewer) · [Run the timeline](#run-playback-timeline) · [Run 2DMap](#run-2d-map) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [Evaluation and OEM inquiries](#commercial-and-oem-inquiries)
 
 
 ## Choose A Starting Point
@@ -58,6 +58,7 @@ The original five WPF samples share a title bar, cards/panels, status feedback, 
 | **RtspViewer** | Left camera list and `Add camera`; layout toolbar above MultiView; status below. Registration dialog and video headers share the palette | Add a camera → double-click the source → split/merge → wheel zoom and right-click capture. `Save layout`/`Restore` last only for the current application session |
 | **WebRtcViewer** | RTSP URL, account, password and `Connect`/`Stop`/`Open browser` above an embedded player with connection state, resolution, FPS and bitrate | Connect an H.264 source → play → open the same player in an external browser. `Stop` stops the source for all viewers; `Stop player` stops only that player |
 | **PlaybackTimeline** | Simulated playback and rate above recording/event rows; selection details below; Appearance inspector on the right | Select an event → navigate time → `Simulate play` → change row/bar dimensions and colors. This is simulated data, not video playback |
+| **2DMap** | Drawing toolbar above the floor plan, properties on the right and status below | Select Polyline → Add item → click vertices → Finish line → Save/Open; no camera or server required |
 | **ControlGallery** | Cards group input, selection, dates/time, buttons, navigation, progress, tree/list data and desktop integration | Validate the port → toggle `Tree mode` → search/page → preview a notification. The tray icon is opt-in |
 | **SystemMonitoring** | Collection controls and timestamp, CPU/memory/current-process/GPU summaries, and network/disk/GPU detail tabs | Change the 1–60 second interval → stop/restart → filter interfaces. Disk values are capacity; unavailable GPU values show `N/A` |
 
@@ -70,6 +71,12 @@ Release screenshots appear in the starting-point previews and run instructions, 
 The samples show how OPNX.Lib and OPNX.UI can be used together in small applications.
 
 They do not depend on OPNX.V server, storage, user, permission, device-management, or recording models.
+
+`OPNX.Samples.2DMap` demonstrates:
+
+- `OPNX.UI.WPF.Controls.Opnx2DMapControl`: background/item editing, polylines, zoom/pan and JSON persistence.
+- `Map2DItem` / `Map2DItemKind`: shape, image, text and path models and styling.
+- OPNX.UI window/button/input controls and shared SampleTheme resources, with the same Dark / Blue default as the other WPF samples.
 
 `OPNX.Samples.RtspViewer` demonstrates:
 
