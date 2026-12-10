@@ -272,7 +272,9 @@ WebRtcViewer·PlaybackTimeline·ControlGallery·SystemMonitoring에는 FFmpeg �
 모든 샘플은 로컬 OPNX 소스 프로젝트 대신 NuGet 패키지를 참조합니다.
 
 - `OPNX.Lib`: `0.1.0-preview.20261119.1`
-- `OPNX.UI.WPF`: `0.1.0-preview.20261119.3`
+- `OPNX.UI.WPF`: `0.1.0-preview.20261201.5`
+
+녹화·이벤트 구간별 브러시와 이벤트 원본 보존·그리기 단계 겹침 처리가 포함된 UI 패키지는 외부 미게시 로컬 검증본입니다. 해당 `.nupkg`를 로컬 피드에 준비하고 복원할 때 `-p:RestoreAdditionalProjectSources=<피드 경로>`를 지정합니다.
 
 - `Microsoft.Web.WebView2`: `1.0.4258.31` — WebRtcViewer 전용이며 WebView2 Runtime은 별도로 필요합니다.
 

@@ -1,9 +1,9 @@
-﻿<Project>
+<Project>
 
   <PropertyGroup>
     <Configurations>Debug;Release</Configurations>
     <OpnxLibVersion Condition="'$(OpnxLibVersion)' == ''">0.1.0-preview.20261119.1</OpnxLibVersion>
-    <OpnxUiWpfVersion Condition="'$(OpnxUiWpfVersion)' == ''">0.1.0-preview.20261119.3</OpnxUiWpfVersion>
+    <OpnxUiWpfVersion Condition="'$(OpnxUiWpfVersion)' == ''">0.1.0-preview.20261201.5</OpnxUiWpfVersion>
   </PropertyGroup>
 
 </Project>

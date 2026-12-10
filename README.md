@@ -274,7 +274,9 @@ WebRtcViewer, PlaybackTimeline, ControlGallery and SystemMonitoring do not requi
 All samples use NuGet package references rather than local OPNX source projects.
 
 - `OPNX.Lib`: `0.1.0-preview.20261119.1`
-- `OPNX.UI.WPF`: `0.1.0-preview.20261119.3`
+- `OPNX.UI.WPF`: `0.1.0-preview.20261201.5`
+
+The UI package containing per-range brushes, event preservation, and drawing-time overlap handling is a local validation build and has not been published. Prepare the matching `.nupkg` in a local feed and pass `-p:RestoreAdditionalProjectSources=<feed-path>` when restoring.
 
 - `Microsoft.Web.WebView2`: `1.0.4258.31` — WebRtcViewer only; the WebView2 Runtime is a separate prerequisite.
 

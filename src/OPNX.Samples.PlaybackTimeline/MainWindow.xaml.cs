@@ -1,4 +1,4 @@
-﻿using OPNX.Lib.Data.ORM.Interfaces;
+using OPNX.Lib.Data.ORM.Interfaces;
 using OPNX.UI.WPF.Controls;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
