@@ -8,8 +8,22 @@ Explore runnable OPNX.Lib and OPNX.UI examples covering a C# RTSP multi-view pla
 
 RTSP viewer · WebRTC browser playback · Playback timeline · 2D map · Control gallery · System monitoring · Protocol chat · EntityStore
 
-[Run the RTSP viewer](#run-rtsp-viewer) · [Run WebRTC](#run-webrtc-viewer) · [Run the timeline](#run-playback-timeline) · [Run 2DMap](#run-2d-map) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [Evaluation and OEM inquiries](#commercial-and-oem-inquiries)
+[Run the RTSP viewer](#run-rtsp-viewer) · [Run WebRTC](#run-webrtc-viewer) · [Run the timeline](#run-playback-timeline) · [Run 2DMap](#run-2d-map) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [Commercial licensing and development inquiries](#commercial-and-oem-inquiries)
 
+
+## Build With OPNX
+
+Start with the public SDKs and runnable samples to evaluate the technology, then choose an approach that fits your team and project.
+
+| Approach | When to choose it |
+| --- | --- |
+| Evaluation and proof of concept | Check SDK capabilities, device compatibility and integration feasibility |
+| Commercial SDK licensing | Develop your own application with your own team |
+| Technical support and joint development | Discuss help with selected modules, device integrations or product development |
+| OEM development and supply | Discuss a product built and supplied to your requirements |
+| OPNX.V product adoption | Consider the separate VMS product once product information and availability are announced |
+
+Commercial use and redistribution require prior written permission. Licensing, development scope and support terms are agreed separately; the public evaluation license does not grant production rights.
 
 ## Choose A Starting Point
 
@@ -31,9 +45,13 @@ RTSP viewer · WebRTC browser playback · Playback timeline · 2D map · Control
 > **License:** OPNX Samples is source-available, not open-source. Learning, research, testing, and non-commercial evaluation are permitted under [LICENSE.txt](LICENSE.txt). Commercial use, production use, redistribution, and OEM integration require prior written permission from OPNX. The samples do not grant additional rights to OPNX.Lib or OPNX.UI.
 > Internal non-production evaluation, proof of concept, and technical review by commercial organizations are also permitted. See the evaluation guidance below and the English license for scope.
 
-## From Samples To A VMS/NVR
+The samples demonstrate individual SDK capabilities and provide starting points for application development. They are not complete VMS, NVR or parking-management products. A complete solution also needs application-specific workflows, device integrations, permissions, storage policies and operational configuration. License-plate recognition, barrier control and payment functions for parking-management projects require separate development or integration.
+
+## OPNX.V: A Separate Product
 
 The samples isolate individual SDK and UI capabilities. OPNX.V composes the same foundations into a VMS/NVR application under active development, including live monitoring, scheduled recording, recorded-video search, synchronized playback, device management, permissions, logs, events, and alarms.
+
+OPNX.V is a separate VMS product built on OPNX.Lib and OPNX.UI. Its application source code will remain private. Product information and availability will be announced separately; the public SDKs and samples can be used without OPNX.V.
 
 ![OPNX.V multi-channel live monitoring](docs/images/opnx-v-live-monitoring.png)
 
@@ -326,6 +344,8 @@ See [LICENSE.txt](LICENSE.txt) for full terms. A Korean reference translation is
 - [OPNX.UI](https://github.com/OPNXLabs/opnx-ui)
 
 ## Commercial And OEM Inquiries
+
+Discuss commercial SDK licensing, technical support, device integration, joint development or OEM supply with OPNX. Usage and distribution rights, deliverables and support scope are defined by a separate agreement. Source-code delivery and modification rights for OEM projects are also agreed separately. OPNX.V product information and availability will be announced separately.
 
 OPNX Samples is developed and distributed by 오픈엑스 (OPNX), a business registered in the Republic of Korea.
 
