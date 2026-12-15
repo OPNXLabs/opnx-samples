@@ -6,6 +6,10 @@
 
 RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니터링, 테마를 지원하는 기본 UI와 트리뷰까지 제공합니다. 영상·지도·장치 상태를 연결하는 화면과 동작을 실행 예제로 확인하고, 필요한 업무 흐름을 더해 자체 VMS나 통합 관제 솔루션으로 확장할 수 있습니다.
 
+**[Windows x64 샘플 다운로드](https://github.com/OPNXLabs/opnx-samples/releases)**
+
+릴리스의 **Assets**에서 `OPNX.Samples-win-x64.zip`을 받으세요.
+
 [샘플 선택](#시작할-샘플을-선택하세요) · [빌드](#빌드) · [프로젝트 상담](#영상-연동과-맞춤-개발)
 
 ![RTSPViewer의 4분할 라이브 관제 화면 구성](docs/images/rtsp-viewer.png)
@@ -366,7 +370,7 @@ EntityStore 샘플은 `EntityColumn`, 명시적인 엔티티·키 타입과 `Fin
 
 최신 모드에서는 두 뷰어의 자체 생성 H.264→실제 루프백 RTSP, 타임라인 겹침 이벤트 개별 선택·클릭 생성 썸네일, 도면 읽기 전용 관제·모의 알람, 8개 샘플의 자동 기능 검증을 제공합니다. 기존 카메라 입력과 도면 편집은 유지됩니다. 데모 이미지·알람은 실제 자료가 아닙니다.
 
-로컬 ZIP은 **공개 재배포 승인 전 내부 검증본**입니다. WebRtcViewer는 기존 WebView2 Runtime이 필요합니다. FFmpeg 대응 소스·빌드 자료, native WebRTC 출처·고지 및 깨끗한 Windows·다운로드 검증이 공개 전 남아 있습니다.
+Windows x64 샘플 ZIP을 풀고 각 샘플 폴더에서 EXE를 실행하세요. RtspViewer EXE를 열고 다운로드에 동의하면 원 배포처에서 지정된 FFmpeg를 받아 SHA-256을 검증합니다. 최초 다운로드에는 인터넷 연결이 필요합니다. 설정 이후에는 오프라인에서도 EXE를 실행할 수 있습니다. WebRtcViewer는 기존 WebView2 Runtime이 필요합니다. 오프라인 설정은 [Windows x64 안내](docs/windows-x64.md)를 확인하세요.
 
 ## 라이선스
 

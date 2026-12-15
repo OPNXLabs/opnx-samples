@@ -6,6 +6,10 @@
 
 Explore RTSP/WebRTC video presentation, multi-channel timelines, 2D maps, system monitoring, and themeable UI controls including tree views. Run examples of the screens and behaviors that connect video, maps and device status, then add your application workflows to build your own VMS or integrated monitoring solution.
 
+**[Download Windows x64 samples](https://github.com/OPNXLabs/opnx-samples/releases)**
+
+Open a release and select `OPNX.Samples-win-x64.zip` under **Assets**.
+
 [Choose a sample](#choose-a-starting-point) · [Build](#build) · [Discuss a project](#video-integration-and-custom-development)
 
 ![RTSPViewer four-tile live monitoring layout](docs/images/rtsp-viewer.png)
@@ -366,7 +370,7 @@ All eight samples restore the published SDK packages by default and retain opt-i
 
 Current builds add generated H.264 over real loopback RTSP to both viewers, individually selectable overlapping timeline events and generated click thumbnails, read-only map monitoring with simulated alarms, and finite functional verification for all eight samples. Camera input and existing map editing remain available. Demonstration images/alarms are explicitly synthetic.
 
-Local ZIPs are **internal validation builds, not cleared for public redistribution**. WebRtcViewer requires an existing WebView2 Runtime. FFmpeg corresponding source/build materials, native WebRTC provenance/notices and clean-Windows/download testing remain release gates.
+Extract the Windows x64 samples ZIP. Run the EXE in each sample folder. Open the RtspViewer EXE and approve the FFmpeg download when prompted. The first download requires internet access. The app verifies the pinned FFmpeg runtime from the original distributor. After setup, the EXE can run offline. WebRtcViewer requires an existing WebView2 Runtime. See the [Windows x64 guide](docs/windows-x64.md) for offline setup.
 
 ## License
 

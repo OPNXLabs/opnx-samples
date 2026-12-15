@@ -4,8 +4,11 @@
     <FFmpegAllowDownload Condition="'$(FFmpegAllowDownload)' == ''">true</FFmpegAllowDownload>
     <FFmpegRuntimeDirectory Condition="'$(FFmpegRuntimeDirectory)' == ''">$(MSBuildThisFileDirectory)..\..\..\.cache\ffmpeg\n9.0.2-39-g7adfbe40dc-20261031\x64</FFmpegRuntimeDirectory>
   </PropertyGroup>
+  <ItemGroup>
+    <None Update="Build\ffmpeg-runtime.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
   <!-- Add generated files before assigning output/publish paths, including on a first build. -->
-  <Target Name="PrepareFFmpegRuntime" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true'">
+  <Target Name="PrepareFFmpegRuntime" BeforeTargets="AssignTargetPaths" Condition="'$(DesignTimeBuild)' != 'true' and '$(FFmpegExternalRuntime)' != 'true'">
     <Exec Condition="'$(FFmpegAutoRestore)' == 'true'"
           Command="powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)Restore-FFmpeg.ps1&quot; -Destination &quot;$(FFmpegRuntimeDirectory)&quot; -ArchivePath &quot;$(FFmpegRuntimeArchive)&quot; -AllowDownload &quot;$(FFmpegAllowDownload)&quot;" />
     <ItemGroup>
