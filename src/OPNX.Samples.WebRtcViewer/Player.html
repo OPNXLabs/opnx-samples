@@ -14,7 +14,7 @@ button{font:inherit;border:1px solid var(--line);border-radius:5px;padding:7px 1
 <script>
 'use strict';
 const video=document.getElementById('video'), status=document.getElementById('status'), metrics=document.getElementById('metrics'), empty=document.getElementById('empty'), connectButton=document.getElementById('connect');
-let session=null, serial=0, available=false, lastAvailable=false, statsBusy=false;
+let session=null, serial=0, available=false, lastAvailable=false, lastGeneration=null, statsBusy=false;
 function message(text){status.textContent=text}
 function stop(text='Player stopped'){
  serial++; const old=session;session=null;
@@ -61,15 +61,17 @@ async function poll(){
  try{
   const response=await fetch(new URL('status',location.href),{cache:'no-store'});if(!response.ok)throw Error();
   const state=await response.json();available=state.ready;connectButton.disabled=!available||!!session;
-  if(available&&!lastAvailable&&!session)connect();
+  const changed=lastGeneration!==null&&state.generation!==lastGeneration;
+  if(changed&&session)stop('Source changed · reconnecting');
+  if(available&&(!lastAvailable||changed)&&!session)connect();
   if(!available&&session)stop('Waiting for RTSP source');
-  lastAvailable=available;
+  lastAvailable=available;lastGeneration=state.generation;
  }catch{available=false;lastAvailable=false;if(session)stop('Desktop relay unavailable');else message('Desktop relay unavailable');connectButton.disabled=true}
 }
 setInterval(poll,1000);poll();
 if(window.chrome?.webview)window.chrome.webview.addEventListener('message',e=>{
  const data=e.data;
- if(data.type==='connect'){available=true;lastAvailable=true;connect()}
+ if(data.type==='connect'){available=true;lastAvailable=true;lastGeneration=null;connect()}
  else if(data.type==='stop'){available=false;lastAvailable=false;stop()}
  else if(data.type==='theme'){
   document.body.classList.toggle('light',data.light);

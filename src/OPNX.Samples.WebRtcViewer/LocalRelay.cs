@@ -1,3 +1,4 @@
+using DataChannelDotnet.Data;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -72,7 +73,7 @@ internal sealed class LocalRelay : IAsyncDisposable
             return;
         }
         if (context.Request.Path == root + "status")
-        { await context.Response.WriteAsJsonAsync(new { ready = _ready, viewers = _viewers.Count }); return; }
+        { await context.Response.WriteAsJsonAsync(new { ready = _ready, viewers = _viewers.Count, generation = Interlocked.Read(ref _generation) }); return; }
         if (context.Request.Path != root + "signal" || !context.WebSockets.IsWebSocketRequest || !_ready || _viewers.Count >= 4)
         { context.Response.StatusCode = 404; return; }
         // Only this loopback player may open the signaling endpoint.
@@ -174,7 +175,8 @@ internal sealed class LocalRelay : IAsyncDisposable
         private readonly WebSocket _socket;
         private readonly Channel<string> _messages = Channel.CreateBounded<string>(64);
         public Guid Id { get; } = Guid.NewGuid();
-        public DataChannelPeerConnection Peer { get; } = new();
+        public DataChannelPeerConnection Peer { get; } = new(new RtcPeerConfiguration
+        { IceServers = [], BindAddress = "127.0.0.1", DisableAutoNegotiation = true });
         public bool WaitingForKeyframe { get; set; } = true;
         public Viewer(WebSocket socket) { _socket = socket; }
         public void Abort() => _socket.Abort();

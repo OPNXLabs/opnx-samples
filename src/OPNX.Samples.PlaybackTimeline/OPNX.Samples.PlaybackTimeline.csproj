@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -13,6 +13,7 @@
     <PackageReference Include="OPNX.Lib" Version="$(OpnxLibVersion)" />
     <PackageReference Include="OPNX.UI.WPF" Version="$(OpnxUiWpfVersion)" />
   </ItemGroup>
+
 
   <ItemGroup>
     <Compile Include="..\Shared\Themes\SampleTheme.cs" Link="SampleTheme.cs" />

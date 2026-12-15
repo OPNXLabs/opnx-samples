@@ -22,6 +22,8 @@ public sealed class LiveViewerCell : Grid, IDisposable
     private int _renderQueued;
     private volatile bool _disposed;
 
+    public long RenderedFrameCount => Interlocked.Read(ref _frameCount);
+
     public event EventHandler? CloseRequested;
 
     public LiveViewerCell(SampleCamera camera)

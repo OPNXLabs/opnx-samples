@@ -28,9 +28,14 @@ namespace OPNX.Samples.PlaybackTimeline
         private readonly System.Diagnostics.Stopwatch _playbackClock = new();
         private long _lastPlaybackMilliseconds;
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             ApplyAppearance();
+#if OPNX_LOCAL_SDK
+            timeline.IsThumbnailPreviewEnabled = true;
+            timeline.ThumbnailPreviewChanged += Timeline_ThumbnailPreviewChanged;
+            SelectionText.Text = "Local SDK: click recording for a GENERATED preview; overlapping events are individually selectable.";
+#endif
             timeline.RequestTimeline += (_, request) => LoadVisibleData(request.CenterTimeUnixMS, request.VisibleTimeRangeMS);
             timeline.TimeRangeChanged += (_, _) => LoadVisibleData(timeline.CenterTimeUnixMS, timeline.VisibleTimeRangeMS);
             timeline.CenterTimeChanged += (_, change) => PositionText.Text = $"Position: {LocalTime(change.CenterTimeUnixMS)}";
@@ -57,7 +62,15 @@ namespace OPNX.Samples.PlaybackTimeline
                 _lastPlaybackMilliseconds = now;
                 PositionText.Text = $"Simulated position: {LocalTime(timeline.CenterTimeUnixMS)} / {rate:0.##}x";
             };
-            Closed += (_, _) => _playbackTimer.Stop();
+            Closed += (_, _) =>
+            {
+                _playbackTimer.Stop();
+#if OPNX_LOCAL_SDK
+                timeline.ThumbnailPreviewChanged -= Timeline_ThumbnailPreviewChanged;
+                timeline.ThumbnailRequest = null;
+                timeline.ThumbnailSource = null;
+#endif
+            };
             RateBox.ItemsSource = Enum.GetValues<PlaybackTimelineRateType>().Select(rate => new PlaybackTimelineRateItem
             {
                 RateType = rate,
@@ -71,6 +84,11 @@ namespace OPNX.Samples.PlaybackTimeline
             RateBox.SelectedIndex = 2;
             timeline.CenterTimeUnixMS = DateTimeOffset.Now.ToUnixTimeMilliseconds();
             LoadVisibleData(timeline.CenterTimeUnixMS, timeline.VisibleTimeRangeMS);
+#if OPNX_LOCAL_SDK
+            await VerifyLocalAsync();
+#else
+            await Task.CompletedTask;
+#endif
         }
 
         private void Theme_Changed(object sender, SelectionChangedEventArgs e)
@@ -174,11 +192,106 @@ namespace OPNX.Samples.PlaybackTimeline
                         "Motion", System.Windows.Media.Brushes.OrangeRed, 1);
                     var data = timeline.GetRecordData(device);
                     if (data?.EventInfos.LastOrDefault() is { } info)
+                    {
                         info.EventDescription = "Simulated motion detection";
+#if OPNX_LOCAL_SDK
+                        info.IsSelectable = true;
+#endif
+                    }
+#if OPNX_LOCAL_SDK
+                    timeline.AddEventData(device, start + 5 * 60_000 + 20_000, start + 7 * 60_000,
+                        "Sensor", Brushes.MediumSeaGreen, 1);
+                    if (data?.EventInfos.LastOrDefault() is { } sensor)
+                    {
+                        sensor.IsSelectable = true;
+                        sensor.EventDescription = "Simulated sensor overlapping Motion (separate event)";
+                    }
+#endif
                 }
             }
             RequestText.Text = $"Mock query: {LocalTime(from)} - {LocalTime(to)} / 8 channels (no video playback)";
         }
+
+#if OPNX_LOCAL_SDK
+        private async void Timeline_ThumbnailPreviewChanged(object? sender, PlaybackTimelineThumbnailPreviewChangedEventArgs e)
+        {
+            await UpdatePreviewAsync(e);
+        }
+
+        private async Task UpdatePreviewAsync(PlaybackTimelineThumbnailPreviewChangedEventArgs e)
+        {
+            timeline.ThumbnailRequest = null;
+            if (!e.IsOpen || !IsLoaded)
+            {
+                timeline.ThumbnailSource = null;
+                return;
+            }
+            // Each event owns a request identity. Delayed or closed previews cannot replace the latest image.
+            object request = new();
+            timeline.ThumbnailRequest = request;
+            await Task.Delay(120 + (int)(Math.Abs(e.TimeUnixMS % 4) * 90));
+            if (!IsLoaded || !ReferenceEquals(timeline.ThumbnailRequest, request)) return;
+            var drawing = new DrawingVisual();
+            using (var dc = drawing.RenderOpen())
+            {
+                dc.DrawRectangle((Brush)FindResource("Common.Brush.Panel.Background"), null, new Rect(0, 0, 280, 158));
+                var accent = (Brush)FindResource("Common.Brush.Accent");
+                double x = 20 + Math.Abs(e.TimeUnixMS / 1000 % 180);
+                dc.DrawRectangle(accent, null, new Rect(x, 54, 40, 40));
+                var text = new FormattedText($"GENERATED IMAGE / NO RECORDING\n{e.Entity?.DisplayText}\n{LocalTime(e.TimeUnixMS)}",
+                    System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), 12,
+                    (Brush)FindResource("Common.Brush.Foreground"), VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                dc.DrawText(text, new Point(12, 105));
+            }
+            var image = new System.Windows.Media.Imaging.RenderTargetBitmap(280, 158, 96, 96, PixelFormats.Pbgra32);
+            image.Render(drawing);
+            image.Freeze();
+            timeline.ThumbnailSource = image;
+        }
+
+        private async Task VerifyLocalAsync()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int verify = Array.IndexOf(args, "--verify");
+            if (verify < 0) return;
+            string folder = verify + 1 < args.Length ? args[verify + 1] : System.IO.Path.GetTempPath();
+            System.IO.Directory.CreateDirectory(folder);
+            try
+            {
+                if (!timeline.TimelineRecords.Any(record => record.EventInfos.Any(sensor => sensor.IsSelectable && sensor.EventType == "Sensor" &&
+                    record.EventInfos.Any(motion => motion.IsSelectable && motion.EventType == "Motion" &&
+                        sensor.StartTimeUnixMS < motion.EndTimeUnixMS && motion.StartTimeUnixMS < sensor.EndTimeUnixMS))))
+                    throw new InvalidOperationException("Selectable overlapping events missing.");
+                var entity = new TestDevice(1, "Camera 1");
+                var old = UpdatePreviewAsync(new() { Entity = entity, TimeUnixMS = 3 });
+                await UpdatePreviewAsync(new() { Entity = entity, TimeUnixMS = 4 });
+                var latest = timeline.ThumbnailSource ?? throw new InvalidOperationException("Generated image missing.");
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create((System.Windows.Media.Imaging.BitmapSource)latest));
+                using (var stream = System.IO.File.Create(System.IO.Path.Combine(folder, "generated-thumbnail.png"))) encoder.Save(stream);
+                await old;
+                if (!ReferenceEquals(latest, timeline.ThumbnailSource)) throw new InvalidOperationException("Old result replaced latest.");
+                var pending = UpdatePreviewAsync(new() { Entity = entity, TimeUnixMS = 7 });
+                await UpdatePreviewAsync(new());
+                await pending;
+                if (timeline.ThumbnailSource != null || timeline.ThumbnailRequest != null) throw new InvalidOperationException("Closed preview updated.");
+                await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                var content = (FrameworkElement)Content;
+                var screenshot = new System.Windows.Media.Imaging.RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                screenshot.Render(content);
+                var screenshotEncoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                screenshotEncoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(screenshot));
+                using (var stream = System.IO.File.Create(System.IO.Path.Combine(folder, "timeline-sample.png"))) screenshotEncoder.Save(stream);
+                System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "timeline-verification.txt"), "PASS: overlapping selectable events, generated image, latest request wins, closed preview ignores pending results.");
+                Application.Current.Shutdown(0);
+            }
+            catch (Exception error)
+            {
+                System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "timeline-verification.txt"), error.ToString());
+                Application.Current.Shutdown(1);
+            }
+        }
+#endif
 
         private void PlayPause_Click(object sender, RoutedEventArgs e)
         {

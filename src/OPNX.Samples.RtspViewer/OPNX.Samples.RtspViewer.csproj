@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\Media\DemoRtspSource.cs" Link="DemoRtspSource.cs" />
     <Compile Include="..\Shared\Themes\SampleTheme.cs" Link="SampleTheme.cs" />
     <Page Include="..\Shared\Themes\Controls.xaml" Link="Themes\Controls.xaml" />
   </ItemGroup>

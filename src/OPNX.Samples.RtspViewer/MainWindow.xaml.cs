@@ -1,3 +1,4 @@
+using OPNX.Samples.Shared;
 using OPNX.Lib.Media.FFMpeg;
 using OPNX.Samples.RtspViewer.Controls;
 using OPNX.Samples.RtspViewer.Models;
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<LiveViewerCell, Window> _detachedWindows = [];
     private MultiViewLayout? _savedLayout;
     private bool _isClosing;
+    private DemoRtspSource? _demoSource;
 
     public MainWindow()
     {
@@ -46,6 +48,48 @@ public partial class MainWindow : Window
     {
         await RunOperationAsync(() => SetLayoutAsync(DefaultLayoutSize, DefaultLayoutSize));
         InitializeFfmpeg();
+#if OPNX_LOCAL_SDK
+        try
+        {
+            await RunOperationAsync(StartDemoAsync);
+            await VerifyDemoAsync();
+        }
+        catch (Exception error) { SetStatus("Generated demo failed: " + error.Message); }
+#else
+        DemoButton.IsEnabled = false;
+#endif
+    }
+
+    private async void Demo_Click(object sender, RoutedEventArgs e) => await RunOperationAsync(StartDemoAsync);
+
+    private async Task StartDemoAsync()
+    {
+        _demoSource ??= new DemoRtspSource();
+        var camera = _cameras.FirstOrDefault(x => x.RtspUrl == _demoSource.Url);
+        if (camera == null)
+        {
+            camera = new SampleCamera { IsCamera = true, Id = _nextCameraId++, Name = "GENERATED H.264 / loopback (not camera footage)", RtspUrl = _demoSource.Url };
+            _cameras.Add(camera);
+        }
+        await ConnectCameraAsync(camera);
+    }
+
+    private async Task VerifyDemoAsync()
+    {
+        string[] args = Environment.GetCommandLineArgs(); int verify = Array.IndexOf(args, "--verify");
+        if (verify < 0) return;
+        string folder = verify + 1 < args.Length ? args[verify + 1] : Path.GetTempPath();
+        Directory.CreateDirectory(folder); int result = 0; string report;
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(25));
+            while (!_activeCells.Any(x => x.RenderedFrameCount >= 3)) await Task.Delay(100, timeout.Token);
+            report = "PASS: generated H.264 -> loopback RTSP/TCP -> SDK decoder -> WPF rendered at least 3 frames; cleanup on close.";
+        }
+        catch (Exception error) { result = 1; report = "FAIL: " + error; }
+        File.WriteAllText(Path.Combine(folder, "rtsp-verification.txt"), report);
+        Application.Current.Exit += (_, e) => e.ApplicationExitCode = result;
+        Close();
     }
 
     private void AddCamera_Click(object sender, RoutedEventArgs e)
@@ -372,6 +416,7 @@ public partial class MainWindow : Window
         try
         {
             await DisconnectAllCellElementsAsync();
+            if (_demoSource != null) { await _demoSource.DisposeAsync(); _demoSource = null; }
             _multiView.Clear();
         }
         catch (Exception ex) { SetStatus($"Shutdown failed: {ex.Message}"); }

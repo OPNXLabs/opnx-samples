@@ -24,9 +24,69 @@ public partial class MainWindow : Window
         AccentBox.SelectedIndex = 0;
     }
 
-    private async void Window_Loaded(object sender, RoutedEventArgs e) => await ChangeMonitoringAsync(StartMonitoringAsync);
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        await ChangeMonitoringAsync(StartMonitoringAsync);
+        await VerifyAsync();
+    }
     private async void Start_Click(object sender, RoutedEventArgs e) => await ChangeMonitoringAsync(StartMonitoringAsync);
     private async void Stop_Click(object sender, RoutedEventArgs e) => await ChangeMonitoringAsync(StopMonitoringAsync);
+
+    private async Task VerifyAsync()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        int verify = Array.IndexOf(args, "--verify");
+        if (verify < 0) return;
+        string folder = verify + 1 < args.Length ? args[verify + 1] : System.IO.Path.GetTempPath();
+        System.IO.Directory.CreateDirectory(folder);
+        int exitCode = 0;
+        try
+        {
+            static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+            async Task WaitForSamplesAsync()
+            {
+                var timeout = System.Diagnostics.Stopwatch.StartNew();
+                while (_view.SampleCount < 2 && timeout.Elapsed < TimeSpan.FromSeconds(20)) await Task.Delay(100);
+                Require(_view.SampleCount >= 2, "Two real resource snapshots were not collected: " + _view.ErrorText);
+            }
+            await WaitForSamplesAsync();
+            Require(_view.IsRunning && _view.RatesReady, "Monitor did not reach rate-ready state.");
+            Require(double.IsFinite(_view.CpuUsage) && _view.CpuUsage is >= 0 and <= 100, "CPU metric is invalid.");
+            Require(_view.MemoryAvailable && double.IsFinite(_view.MemoryUsage) && _view.MemoryUsage is >= 0 and <= 100, "Memory metric is unavailable or invalid.");
+            Require(double.IsFinite(_view.ProcessUsage) && _view.ProcessUsage >= 0, "Current-process CPU metric is invalid.");
+            _view.ActiveOnly = false;
+            int allNetworks = _view.Networks.Count;
+            _view.ActiveOnly = true;
+            Require(_view.Networks.Count <= allNetworks, "Active-interface filtering failed.");
+            string metrics = $"Samples={_view.SampleCount}; CPU={_view.CpuText}; memory={_view.MemoryText}; volumes={_view.Disks.Count}; interfaces={allNetworks}; GPU={_view.GpuText} (N/A is allowed).";
+            await ChangeMonitoringAsync(StopMonitoringAsync);
+            int stoppedCount = _view.SampleCount;
+            await Task.Delay(300);
+            Require(!_view.IsRunning && _view.SampleCount == stoppedCount, "Stopped monitor applied a late snapshot.");
+            await ChangeMonitoringAsync(StartMonitoringAsync);
+            await WaitForSamplesAsync();
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            var content = (FrameworkElement)Content;
+            var image = new System.Windows.Media.Imaging.RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            image.Render(content);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
+            using (var stream = System.IO.File.Create(System.IO.Path.Combine(folder, "system-monitoring.png"))) encoder.Save(stream);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "system-monitoring-verification.txt"), "PASS: real snapshots, CPU/memory/process metrics, network filtering, stop/late-snapshot rejection and restart. " + metrics + "\nScreenshot contains local machine information; do not publish it without review.\n");
+        }
+        catch (Exception error)
+        {
+            exitCode = 1;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "system-monitoring-verification.txt"), error.ToString());
+        }
+        finally
+        {
+            await ChangeMonitoringAsync(StopMonitoringAsync);
+            _closing = true;
+            Closing -= Window_Closing;
+        }
+        Application.Current.Shutdown(exitCode);
+    }
 
     private async void Interval_Changed(object sender, RoutedPropertyChangedEventArgs<int> e)
     {

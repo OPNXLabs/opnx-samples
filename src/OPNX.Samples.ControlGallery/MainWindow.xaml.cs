@@ -41,10 +41,65 @@ public partial class MainWindow : Window
         };
     }
 
-    private void Window_Loaded(object sender, RoutedEventArgs e)
+    private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
         ApplyTheme();
         UpdateRows();
+        await VerifyAsync();
+    }
+
+    // Opt-in verification uses the same WPF entry point as a normal desktop launch.
+    private async Task VerifyAsync()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        int verify = Array.IndexOf(args, "--verify");
+        if (verify < 0) return;
+        string folder = verify + 1 < args.Length ? args[verify + 1] : System.IO.Path.GetTempPath();
+        System.IO.Directory.CreateDirectory(folder);
+        int exitCode = 0;
+        try
+        {
+            static void Require(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+            TreeMode.IsChecked = false;
+            SearchBox.Text = string.Empty;
+            UpdateRows();
+            Require(DeviceList.ItemsSource.Cast<DeviceRow>().Count() == 6 && Paging.MaxPageNumber == 4, "Flat paging failed.");
+            Paging.SelectedPageNumber = 2;
+            UpdateRows();
+            Require(DeviceList.ItemsSource.Cast<DeviceRow>().First().ID == 7, "Second page did not change rows.");
+            SearchBox.Text = "Camera 24";
+            UpdateRows();
+            Require(DeviceList.ItemsSource.Cast<DeviceRow>().Single().ID == 24 && Paging.MaxPageNumber == 1, "Search did not reset/filter paging.");
+            TreeMode.IsChecked = true;
+            UpdateRows();
+            Require(DeviceList.ItemsSource.Cast<DeviceRow>().Count() == 2 && DeviceList.ViewMode == OpnxTreeListViewMode.Hierarchical, "Grouped search failed.");
+            PortText = "8080";
+            PortBox.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+            Require(!Validation.GetHasError(PortBox), "Valid port was rejected.");
+            PortText = "70000";
+            PortBox.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+            Require(Validation.GetHasError(PortBox), "Out-of-range port was accepted.");
+            ThemeBox.SelectedIndex = SampleTheme.Names.Length - 1;
+            AccentBox.SelectedIndex = SampleTheme.Accents.Length - 1;
+            ApplyTheme();
+            Require(PaletteText.Text.Contains(SampleTheme.Names[^1], StringComparison.Ordinal), "Theme did not update the live controls.");
+            ResetTheme_Click(this, new RoutedEventArgs());
+            SearchBox.Text = string.Empty; TreeMode.IsChecked = false; UpdateRows();
+            await Dispatcher.InvokeAsync(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            var content = (FrameworkElement)Content;
+            var image = new System.Windows.Media.Imaging.RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+            image.Render(content);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
+            using (var stream = System.IO.File.Create(System.IO.Path.Combine(folder, "control-gallery.png"))) encoder.Save(stream);
+            System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "control-gallery-verification.txt"), "PASS: flat paging, page navigation, filtering/reset, grouped search, port binding validation, live theme/accent change and reset. Tray, taskbar flashing and notification placement are not tested.\n");
+        }
+        catch (Exception error)
+        {
+            exitCode = 1;
+            System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "control-gallery-verification.txt"), error.ToString());
+        }
+        Application.Current.Shutdown(exitCode);
     }
 
     private void StyleDateRange()

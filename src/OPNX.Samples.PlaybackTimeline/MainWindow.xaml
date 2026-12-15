@@ -30,7 +30,7 @@
   </opnx:OpnxTitlebar>
   <Grid Grid.Row="1" Margin="24,20,24,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <StackPanel><TextBlock Text="Explore every moment." FontSize="25" FontWeight="SemiBold"/>
-    <TextBlock Text="Recording ranges, motion events and time navigation — with simulated data." Foreground="{DynamicResource Common.Brush.Muted}" Margin="0,6,0,0"/>
+    <TextBlock Text="Recording ranges and events use simulated data. Local SDK mode adds GENERATED thumbnails (not video)." Foreground="{DynamicResource Common.Brush.Muted}" Margin="0,6,0,0"/>
    </StackPanel>
    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
     <opnx:OpnxComboBox x:Name="ThemeBox" Width="155" Margin="0,0,10,0" SelectionChanged="Theme_Changed" ToolTip="Theme"/>

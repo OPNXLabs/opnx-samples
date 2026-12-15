@@ -35,20 +35,20 @@
    </StackPanel>
   </Grid>
   <WrapPanel Grid.Row="1" Margin="0,0,0,12">
-   <opnx:OpnxButton Content="Background" Click="Background_Click" Margin="0,0,6,6"/>
-   <opnx:OpnxButton Content="Clear background" Click="ClearBackground_Click" Margin="0,0,16,6"/>
+   <opnx:OpnxButton Content="Background" IsEnabled="{Binding ElementName=Map, Path=IsEditMode}" Click="Background_Click" Margin="0,0,6,6"/>
+   <opnx:OpnxButton Content="Clear background" IsEnabled="{Binding ElementName=Map, Path=IsEditMode}" Click="ClearBackground_Click" Margin="0,0,16,6"/>
    <opnx:OpnxComboBox x:Name="KindBox" Width="115" Margin="0,0,6,6"/>
-   <opnx:OpnxButton Content="Add item" Click="Add_Click" Margin="0,0,6,6"/>
+   <opnx:OpnxButton Content="Add item" IsEnabled="{Binding ElementName=Map, Path=IsEditMode}" Click="Add_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton x:Name="FinishLineButton" Content="Finish line" ToolTip="Finish drawing (Enter or double-click)" Click="FinishLine_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton x:Name="CancelLineButton" Content="Cancel line" ToolTip="Cancel drawing (Esc)" Click="CancelLine_Click" Margin="0,0,6,6"/>
-   <opnx:OpnxButton Content="Add image" Click="Image_Click" Margin="0,0,16,6"/>
+   <opnx:OpnxButton Content="Add image" IsEnabled="{Binding ElementName=Map, Path=IsEditMode}" Click="Image_Click" Margin="0,0,16,6"/>
    <opnx:OpnxButton Content="Fit to view" Click="Fit_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton Content="100%" Click="ResetView_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton Content="−" Click="ZoomOut_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton Content="+" Click="ZoomIn_Click" Margin="0,0,16,6"/>
    <opnx:OpnxButton x:Name="UndoButton" Content="Undo" Click="Undo_Click" Margin="0,0,6,6"/>
    <opnx:OpnxButton x:Name="RedoButton" Content="Redo" Click="Redo_Click" Margin="0,0,16,6"/>
-   <opnx:OpnxCheckBox x:Name="EditModeBox" Content="Edit mode" IsChecked="True" VerticalAlignment="Center" Checked="Mode_Changed" Unchecked="Mode_Changed"/>
+   <opnx:OpnxCheckBox x:Name="EditModeBox" Content="Edit mode (off = monitoring)" IsChecked="True" VerticalAlignment="Center" Checked="Mode_Changed" Unchecked="Mode_Changed"/>
   </WrapPanel>
   <Grid Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
    <Border BorderBrush="{DynamicResource Common.Brush.Border}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
@@ -56,8 +56,14 @@
    </Border>
    <Border Grid.Column="2" Background="{DynamicResource Common.Brush.Panel.Background}" CornerRadius="6" Padding="16">
     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+     <TextBlock Text="Simulated alarm" FontWeight="SemiBold" Margin="0,18,0,8"/>
+     <opnx:OpnxComboBox x:Name="AlarmTargetBox" Margin="0,0,0,8"/>
+     <UniformGrid Columns="2"><opnx:OpnxButton Content="Simulate alarm" Click="SimulateAlarm_Click" Margin="0,0,4,0"/><opnx:OpnxButton Content="Clear alarm" Click="ClearAlarm_Click" Margin="4,0,0,0"/></UniformGrid>
+     <TextBlock x:Name="AlarmStatus" Text="No simulated alarm" TextWrapping="Wrap" Foreground="{DynamicResource Common.Brush.Accent}" Margin="0,8,0,0"/>
+     <TextBlock Text="Generated alarm only; no device or server connection." Style="{StaticResource Caption}" Margin="0,8,0,0"/>
      <TextBlock Text="Selected item" FontSize="17" FontWeight="SemiBold"/>
      <TextBlock x:Name="SelectionText" Text="No selection" TextWrapping="Wrap" Foreground="{DynamicResource Common.Brush.Muted}" Margin="0,6,0,8"/>
+     <StackPanel x:Name="EditorProperties" IsEnabled="{Binding ElementName=Map, Path=IsEditMode}">
      <TextBlock Text="X / Y" Style="{StaticResource FieldLabel}"/>
      <UniformGrid Columns="2"><opnx:OpnxTextBox x:Name="XBox" Margin="0,0,4,0"/><opnx:OpnxTextBox x:Name="YBox" Margin="4,0,0,0"/></UniformGrid>
      <TextBlock Text="Width / Height" Style="{StaticResource FieldLabel}"/>
@@ -76,6 +82,7 @@
      <opnx:OpnxButton Content="Apply properties" Click="Apply_Click" Style="{StaticResource PrimaryButton}"/>
      <UniformGrid Columns="2" Margin="0,10,0,0"><opnx:OpnxButton Content="Bring to front" Click="Front_Click" Margin="0,0,4,0"/><opnx:OpnxButton Content="Send to back" Click="Back_Click" Margin="4,0,0,0"/></UniformGrid>
      <UniformGrid Columns="2" Margin="0,8,0,0"><opnx:OpnxButton Content="Toggle blink" Click="Blink_Click" Margin="0,0,4,0"/><opnx:OpnxButton Content="Delete" Click="Delete_Click" Margin="4,0,0,0"/></UniformGrid>
+     </StackPanel>
      <TextBlock Text="Events" FontWeight="SemiBold" Margin="0,18,0,8"/>
      <TextBlock x:Name="EventLog" Text="Click an item to inspect its events." TextWrapping="Wrap" Foreground="{DynamicResource Common.Brush.Muted}"/>
     </StackPanel></ScrollViewer>

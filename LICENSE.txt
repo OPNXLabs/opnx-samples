@@ -63,9 +63,9 @@ This license automatically terminates if you violate any term. Upon termination,
 
 If a provision is unenforceable, it will be limited or modified to the minimum extent necessary and the remaining provisions will continue in effect. Failure by OPNX to enforce a provision is not a waiver of later enforcement.
 
-10. Commercial Licensing And Contact
+10. Project Consultation And Written Permission
 
-For commercial licensing, OEM agreements, redistribution permission, or partnership inquiries:
+For video integration, custom development, paid PoCs, OEM delivery or joint-development consultation, or for commercial licensing, redistribution or other written permission:
 
 Website: https://www.opnx.kr/
 Email: opnx@opnx.kr

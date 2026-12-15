@@ -1,4 +1,4 @@
-﻿using FFmpeg.AutoGen;
+using FFmpeg.AutoGen;
 using OPNX.Lib.Media.FFMpeg;
 using OPNX.Lib.Media.FFMpeg.EventHandlers;
 using OPNX.Lib.Media.FFMpeg.RawFrames.Video;
@@ -25,17 +25,24 @@ namespace OPNX.Samples.RtspViewer.Worker
         private readonly Thread _decodeThread;
         private readonly RawVideoFrameFactory _rawVideoFrameFactory = new();
 
-        public SimpleDecodingWorker(string codec)
+        public SimpleDecodingWorker(string codec, ReadOnlyMemory<byte> parameterSets = default)
         {
             _decoder = new FFmpegVideoDecoder(FFmpegHelper.GetCodecIDFromName(codec));
             _decoder.VideoFrameDecoded += Decoder_VideoFrameDecoded;
 
-            _decodeThread = new Thread(DecodeFrameLoop)
+            byte[] initialization = parameterSets.ToArray();
+            _decodeThread = new Thread(() =>
+            {
+#if OPNX_LOCAL_SDK
+                if (initialization.Length > 0) _decoder.Initialize(FFmpegHelper.GetCodecIDFromName(codec), initialization);
+#endif
+                DecodeFrameLoop(_decodeFrameCancelToken.Token);
+            })
             {
                 IsBackground = true,
                 Priority = ThreadPriority.AboveNormal
             };
-            _decodeThread.Start(_decodeFrameCancelToken.Token);
+            _decodeThread.Start();
         }
 
         public unsafe delegate void VideoFrameDataDecodedEventHandler(AVCodecID codecID, AVFrame* decodedFrame);
@@ -74,7 +81,7 @@ namespace OPNX.Samples.RtspViewer.Worker
                     }
 
 
-                    var rawVideoFrame = _rawVideoFrameFactory.CreateVideoFrame(
+                    using var rawVideoFrame = _rawVideoFrameFactory.CreateVideoFrame(
                         videoFrameData.Codec,
                         videoFrameData.TimeStamp,
                         videoFrameData.FPS,

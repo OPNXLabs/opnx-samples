@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -14,6 +14,7 @@ public partial class MainWindow : Window
 {
     #region Fields
     private bool _initialized;
+    private string? _alarmItemID;
     private const string CameraPath = "M4 12 L58 12 L58 20 L80 8 L80 52 L58 40 L58 48 L4 48 Z";
     #endregion
 
@@ -29,6 +30,8 @@ public partial class MainWindow : Window
         Map.DrawingModeChanged += (_, _) => RefreshStatus();
         Map.ItemClick += (_, e) => EventLog.Text = $"Click · {e.Item.Kind}\nID: {e.Item.Id}\nX {e.Position.X:F1}, Y {e.Position.Y:F1}\n{DateTime.Now:HH:mm:ss}";
         Map.ItemDoubleClick += (_, e) => EventLog.Text = $"Double-click · {e.Item.Kind}\nID: {e.Item.Id}";
+        AlarmTargetBox.ItemsSource = new[] { "camera-1", "camera-2", "sensor" };
+        AlarmTargetBox.SelectedIndex = 0;
         _initialized = true;
     }
 
@@ -48,6 +51,17 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(folder);
             VerifyControl();
             CreateDemo();
+            string beforeAlarm = Map.SaveDocument();
+            SimulateAlarm_Click(this, new RoutedEventArgs());
+            if (Map.IsEditMode || Map.SelectedItem?.Id != "camera-1" || !Map.SelectedItem.IsBlinking)
+                throw new InvalidOperationException("Read-only alarm selection failed.");
+            ClearAlarm_Click(this, new RoutedEventArgs());
+            if (Map.Items.Any(x => x.IsBlinking) || Map.SaveDocument() != beforeAlarm)
+                throw new InvalidOperationException("Alarm changed persistent drawing data or did not clear.");
+            EditModeBox.IsChecked = true;
+            if (!Map.IsEditMode) throw new InvalidOperationException("Editor mode did not resume.");
+            CreateDemo();
+            SimulateAlarm_Click(this, new RoutedEventArgs());
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             var content = (FrameworkElement)Content;
             var image = new RenderTargetBitmap((int)content.ActualWidth, (int)content.ActualHeight, 96, 96, PixelFormats.Pbgra32);
@@ -66,7 +80,7 @@ public partial class MainWindow : Window
             canvas.Render(preview);
             var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(canvas));
             using (var stream = File.Create(Path.Combine(folder, "map2d-sample.png"))) encoder.Save(stream);
-            File.WriteAllText(Path.Combine(folder, "verification.txt"), "PASS: persistence, embedded assets, undo/redo, validation, zoom anchor, rotated hit testing, polyline drawing/finish/cancel and stroke hit testing.\n");
+            File.WriteAllText(Path.Combine(folder, "verification.txt"), "PASS: persistence, embedded assets, undo/redo, validation, zoom anchor, rotated hit testing, polyline drawing/finish/cancel and stroke hit testing; read-only monitoring alarm selection/clear and unchanged persistent drawing.\n");
             Application.Current.Shutdown(0);
         }
         catch (Exception error)
@@ -93,6 +107,8 @@ public partial class MainWindow : Window
             new() { Id = "direction", Kind = Map2DItemKind.Line, X = 300, Y = 600, Width = 200, Height = 90, Stroke = "#FF008878", StrokeWidth = 5, Rotation = -20 }
         ] };
         foreach (var item in document.Items) item.FontFamily = "Segoe UI";
+        _alarmItemID = null;
+        AlarmStatus.Text = "No simulated alarm";
         Map.LoadDocument(System.Text.Json.JsonSerializer.Serialize(document));
         Map.SelectedItem = Map.Items.First(x => x.Id == "camera-1");
         Map.IsEditMode = true; EditModeBox.IsChecked = true;
@@ -129,6 +145,7 @@ public partial class MainWindow : Window
             return;
         }
         SelectionText.Text = $"{item.Kind} / {item.Id}";
+        if (item.Id == _alarmItemID) SelectionText.Text += " · SIMULATED ALARM";
         XBox.Text = Number(item.X); YBox.Text = Number(item.Y); WidthBox.Text = Number(item.Width); HeightBox.Text = Number(item.Height);
         RotationBox.Text = Number(item.Rotation); OpacityBox.Text = Number(item.Opacity);
         FillBox.Text = item.Fill; StrokeBox.Text = item.Stroke; StrokeWidthBox.Text = Number(item.StrokeWidth);
@@ -138,7 +155,8 @@ public partial class MainWindow : Window
     private void RefreshStatus()
     {
         if (!_initialized) return;
-        StatusText.Text = $"{Map.Zoom:P0}  ·  {Map.Items.Count} items" + (Map.IsDrawingPolyline ? "  ·  Drawing polyline" : "");
+        EditorProperties.Visibility = Map.IsEditMode ? Visibility.Visible : Visibility.Collapsed;
+        StatusText.Text = $"{(Map.IsEditMode ? "Editing" : "Monitoring (read-only)")}  ·  {Map.Zoom:P0}  ·  {Map.Items.Count} items" + (Map.IsDrawingPolyline ? "  ·  Drawing polyline" : "");
         FinishLineButton.IsEnabled = CancelLineButton.IsEnabled = Map.IsDrawingPolyline && Map.IsEditMode;
         UndoButton.IsEnabled = Map.CanUndo && Map.IsEditMode; RedoButton.IsEnabled = Map.CanRedo && Map.IsEditMode;
     }
@@ -189,7 +207,7 @@ public partial class MainWindow : Window
             item.FontSize = fontSize; item.FontFamily = FontFamilyBox.Text; item.Text = TextBox.Text; item.PathData = PathBox.Text; item.IsLocked = LockBox.IsChecked == true; });
     });
     private void Save_Click(object sender, RoutedEventArgs e) => Run(() => { var dialog = new SaveFileDialog { Filter = "OPNX 2D Map|*.opnxmap", DefaultExt = ".opnxmap" }; if (dialog.ShowDialog(this) == true) { Map.CompletePolyline(); File.WriteAllText(dialog.FileName, Map.SaveDocument()); } });
-    private void Load_Click(object sender, RoutedEventArgs e) => Run(() => { var dialog = new OpenFileDialog { Filter = "OPNX 2D Map|*.opnxmap|JSON|*.json" }; if (dialog.ShowDialog(this) == true) Map.LoadDocument(File.ReadAllText(dialog.FileName)); });
+    private void Load_Click(object sender, RoutedEventArgs e) => Run(() => { var dialog = new OpenFileDialog { Filter = "OPNX 2D Map|*.opnxmap|JSON|*.json" }; if (dialog.ShowDialog(this) == true) { Map.LoadDocument(File.ReadAllText(dialog.FileName)); _alarmItemID = null; AlarmStatus.Text = "No simulated alarm"; RefreshSelection(); } });
     private void Fit_Click(object sender, RoutedEventArgs e) => Map.FitToView();
     private void ResetView_Click(object sender, RoutedEventArgs e) => Map.ResetView();
     private void ZoomIn_Click(object sender, RoutedEventArgs e) => Map.ZoomAt(1.25, new Point(Map.ActualWidth / 2, Map.ActualHeight / 2));
@@ -201,6 +219,28 @@ public partial class MainWindow : Window
     private void Delete_Click(object sender, RoutedEventArgs e) { if (Map.IsEditMode) Map.DeleteSelected(); }
     private void Front_Click(object sender, RoutedEventArgs e) { if (Map.IsEditMode) Map.MoveSelectedInOrder(true); }
     private void Back_Click(object sender, RoutedEventArgs e) { if (Map.IsEditMode) Map.MoveSelectedInOrder(false); }
+    private void SimulateAlarm_Click(object sender, RoutedEventArgs e) => Run(() =>
+    {
+        var item = Map.Items.FirstOrDefault(x => x.Id == (AlarmTargetBox.SelectedItem as string))
+            ?? throw new InvalidOperationException("The demo device is not present. Reset the demo or choose another target.");
+        ClearAlarm_Click(sender, e);
+        EditModeBox.IsChecked = false;
+        Map.IsEditMode = false;
+        _alarmItemID = item.Id;
+        Map.SetItemBlinking(item.Id, true);
+        Map.SelectedItem = item;
+        AlarmStatus.Text = $"SIMULATED ALARM · {item.Id}";
+        EventLog.Text = "Generated alarm only; no camera, sensor or VMS server is connected. Select the device to inspect; Clear alarm acknowledges this demo.";
+        RefreshSelection();
+    });
+    private void ClearAlarm_Click(object sender, RoutedEventArgs e)
+    {
+        if (_alarmItemID != null) Map.SetItemBlinking(_alarmItemID, false);
+        _alarmItemID = null;
+        AlarmStatus.Text = "No simulated alarm";
+        RefreshSelection();
+    }
+
     private void Blink_Click(object sender, RoutedEventArgs e) { if (Map.SelectedItem is { } item) Map.SetItemBlinking(item.Id, !item.IsBlinking); }
 
     // Runs in the sample's WPF dispatcher, without introducing a separate test project.

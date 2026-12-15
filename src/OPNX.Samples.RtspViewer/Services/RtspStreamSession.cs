@@ -76,7 +76,16 @@ public sealed class RtspStreamSession : IDisposable
     private void RtspClient_StreamConfigured(object? sender, StreamConfigurationDataEventArgs e)
     {
         if (e.ChannelType == ChannelTypes.Video)
-            EnsureVideoDecoder(e.PayloadName);
+        {
+            var nals = e.StreamConfigurationData switch
+            {
+                H264StreamConfigurationData h264 => h264.OutOfBandNal,
+                H265StreamConfigurationData h265 => h265.OutOfBandNal,
+                _ => null
+            };
+            byte[] initialization = nals?.SelectMany(nal => new byte[] { 0, 0, 0, 1 }.Concat(nal)).ToArray() ?? [];
+            EnsureVideoDecoder(e.PayloadName, initialization);
+        }
     }
 
     private void RtspClient_NalUnitExtracted(object? sender, NalUnitDataEventArgs e)
@@ -94,14 +103,14 @@ public sealed class RtspStreamSession : IDisposable
             e.Data));
     }
 
-    private unsafe SimpleDecodingWorker EnsureVideoDecoder(string codec)
+    private unsafe SimpleDecodingWorker EnsureVideoDecoder(string codec, ReadOnlyMemory<byte> parameterSets = default)
     {
         lock (_decoderLock)
         {
             if (_videoDecoder != null)
                 return _videoDecoder;
 
-            _videoDecoder = new SimpleDecodingWorker(codec);
+            _videoDecoder = new SimpleDecodingWorker(codec, parameterSets);
             _videoDecoder.VideoFrameDataDecoded += VideoDecoder_VideoFrameDataDecoded;
             return _videoDecoder;
         }

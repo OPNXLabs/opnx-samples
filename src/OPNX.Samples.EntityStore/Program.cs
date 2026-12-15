@@ -7,33 +7,75 @@ namespace OPNX.Samples.EntityStoreSample;
 
 internal static class Program
 {
-    public static void Main()
+    public static int Main(string[] args)
+    {
+        int result = 0;
+        string verification;
+        try
+        {
+            RunDemo();
+            verification = "PASS: in-memory insert/find/copy-update, tracked identity, direct notification and delete; no database required.";
+            Console.WriteLine(verification);
+        }
+        catch (Exception error)
+        {
+            result = 1;
+            verification = "FAIL: " + error;
+            Console.Error.WriteLine(verification);
+        }
+        bool verify = args.Contains("--verify");
+        int index = Array.IndexOf(args, "--verify");
+        if (verify && index + 1 < args.Length)
+        {
+            Directory.CreateDirectory(args[index + 1]);
+            File.WriteAllText(Path.Combine(args[index + 1], "entitystore-verification.txt"), verification);
+        }
+        if (!verify && !Console.IsInputRedirected)
+        {
+            Console.WriteLine("\nPress Enter to exit.");
+            Console.ReadLine();
+        }
+        return result;
+    }
+
+    private static void RunDemo()
     {
         using var store = new EntityStore();
         store.EntityChanged += Store_EntityChanged;
+        int notifications = 0;
+        store.EntityChanged += (_, e) => { if (e.Is<SampleDeviceEntity>()) notifications++; };
 
         Console.WriteLine("OPNX EntityStore Sample");
         Console.WriteLine();
 
         InsertSampleDevices(store);
         PrintDevices(store, "After insert");
+        Require(store.GetEntities<SampleDeviceEntity, int>().Count() == 3, "Insert did not retain three entities.");
+        Require(store.FindEntity<SampleDeviceEntity, int>(1)?.Name == "Lobby Camera", "Find returned an unexpected entity.");
 
         var tracked = store.FindEntity<SampleDeviceEntity, int>(2);
         UpdateDevice(store, id: 2);
         PrintDevices(store, "After update");
         Console.WriteLine($"Same tracked instance: {ReferenceEquals(tracked, store.FindEntity<SampleDeviceEntity, int>(2))}");
+        Require(tracked != null && ReferenceEquals(tracked, store.FindEntity<SampleDeviceEntity, int>(2)), "Update replaced the tracked instance.");
+        Require(tracked!.Status == "Maintenance", "Copy/update did not apply changed properties.");
 
-        if (tracked != null)
-            tracked.Status = "Online";
+        int beforeDirectChange = notifications;
+        tracked.Status = "Online";
+        Require(notifications > beforeDirectChange, "Direct property changes did not notify EntityStore.");
 
         FindDevice(store, id: 1);
 
         DeleteDevice(store, id: 3);
         PrintDevices(store, "After delete");
 
-        Console.WriteLine();
-        Console.WriteLine("Press Enter to exit.");
-        Console.ReadLine();
+        Require(store.FindEntity<SampleDeviceEntity, int>(3) == null && store.GetEntities<SampleDeviceEntity, int>().Count() == 2,
+            "Delete did not remove only the selected entity.");
+    }
+
+    private static void Require(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
     }
 
     private static void InsertSampleDevices(EntityStore store)

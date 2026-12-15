@@ -44,6 +44,7 @@
       </TextBlock>
      </Grid>
      <StackPanel Grid.Row="2"><TextBlock Text="Double-click a source to play it in the selected or next empty tile." Style="{StaticResource Caption}" Margin="0,12,0,12"/>
+      <opnx:OpnxButton x:Name="DemoButton" Content="Generated RTSP demo" Click="Demo_Click" Margin="0,0,0,8"/>
       <opnx:OpnxButton Content="Add camera" Style="{StaticResource PrimaryButton}" Click="AddCamera_Click"/>
      </StackPanel>
     </Grid>

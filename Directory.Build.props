@@ -1,9 +1,29 @@
 <Project>
 
+  <!-- Published SDK packages support the current sample APIs by default. -->
   <PropertyGroup>
-    <Configurations>Debug;Release</Configurations>
-    <OpnxLibVersion Condition="'$(OpnxLibVersion)' == ''">0.1.0-preview.20261119.1</OpnxLibVersion>
-    <OpnxUiWpfVersion Condition="'$(OpnxUiWpfVersion)' == ''">0.1.0-preview.20261201.5</OpnxUiWpfVersion>
+    <OpnxUseCurrentSdk Condition="'$(OpnxUseCurrentSdk)' == ''">true</OpnxUseCurrentSdk>
   </PropertyGroup>
 
+  <!-- Sibling-source builds remain opt-in; default builds use NuGet packages. -->
+  <PropertyGroup Condition="'$(OpnxUseLocalSdk)' == 'true'">
+    <OpnxUseCurrentSdk>true</OpnxUseCurrentSdk>
+    <BaseIntermediateOutputPath>obj\LocalSdk\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\LocalSdk\</BaseOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj\**;bin\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(OpnxUseCurrentSdk)' == 'true'">
+    <DefineConstants>$(DefineConstants);OPNX_LOCAL_SDK</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup>
+    <Configurations>Debug;Release</Configurations>
+    <OpnxLibVersion Condition="'$(OpnxLibVersion)' == ''">0.1.0-preview.20261215.1</OpnxLibVersion>
+    <OpnxUiWpfVersion Condition="'$(OpnxUiWpfVersion)' == ''">0.1.0-preview.20261215.1</OpnxUiWpfVersion>
+  </PropertyGroup>
+
+  <Target Name="ValidateLocalSdkMode" BeforeTargets="PrepareForBuild"
+          Condition="'$(OpnxUseLocalSdk)' == 'true'">
+    <Error Condition="'$(SolutionName)' != 'OPNX.UI.Dev'" Text="Local SDK mode requires -p:SolutionName=OPNX.UI.Dev for matching restore and build graphs." />
+  </Target>
 </Project>

@@ -20,7 +20,35 @@ internal static class Program
 
     public static async Task<int> Main(string[] args)
     {
-        if (args.Length == 0 || args[0] is "-h" or "--help" or "/?")
+        if (args.Length == 0 || args[0] is "--demo" or "--verify")
+        {
+            int result = 0;
+            string verification;
+            try
+            {
+                await RunLocalDemoAsync();
+                verification = "PASS: real loopback TCP text delivery, SDK framing and correlated request/response; sockets disposed.";
+                Console.WriteLine(verification);
+            }
+            catch (Exception error)
+            {
+                verification = "FAIL: " + error;
+                Console.Error.WriteLine(verification);
+                result = 1;
+            }
+            if (args.Length > 1 && args[0] == "--verify")
+            {
+                Directory.CreateDirectory(args[1]);
+                File.WriteAllText(Path.Combine(args[1], "protocol-verification.txt"), verification);
+            }
+            if ((args.Length == 0 || args[0] == "--demo") && !Console.IsInputRedirected)
+            {
+                Console.WriteLine("\nDemo complete. Use --help for manual TCP / Pipe / SharedMemory modes. Press Enter to exit.");
+                Console.ReadLine();
+            }
+            return result;
+        }
+        if (args[0] is "-h" or "--help" or "/?")
         {
             PrintUsage();
             return 0;
@@ -67,6 +95,48 @@ internal static class Program
             return 1;
         }
         finally { Console.CancelKeyPress -= cancel; }
+    }
+
+    // A real in-process TCP pair on an OS-assigned loopback port; no camera or separate server is required.
+    private static async Task RunLocalDemoAsync()
+    {
+        Console.WriteLine("OPNX Protocol Chat · generated local TCP demonstration (127.0.0.1 only)");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        using var outgoingSocket = new TcpClient();
+        var accept = listener.AcceptTcpClientAsync(timeout.Token);
+        await outgoingSocket.ConnectAsync(IPAddress.Loopback, port, timeout.Token);
+        using var incomingSocket = await accept;
+        listener.Stop();
+        await using var outgoing = new OPNXTcpClient(outgoingSocket);
+        await using var incoming = new OPNXTcpClient(incomingSocket);
+        using var clientPeer = new ChatPeer("demo client", (header, data, token) => outgoing.SendDataAsync(header, data, token));
+        using var serverPeer = new ChatPeer("demo server", (header, data, token) => incoming.SendDataAsync(header, data, token));
+        var received = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        serverPeer.TextReceived += text => received.TrySetResult(text);
+        outgoing.PacketReceived += clientPeer.PacketReceived;
+        incoming.PacketReceived += serverPeer.PacketReceived;
+        outgoing.Disconnected += clientPeer.Disconnected;
+        incoming.Disconnected += serverPeer.Disconnected;
+        try
+        {
+            await Task.WhenAll(clientPeer.WaitForPeerAsync(timeout.Token), serverPeer.WaitForPeerAsync(timeout.Token));
+            const string greeting = "Hello from the generated camera-free demo";
+            await clientPeer.SendAsync(greeting, timeout.Token);
+            if (await received.Task.WaitAsync(timeout.Token) != greeting)
+                throw new InvalidOperationException("The text payload did not arrive unchanged.");
+            string? response = await clientPeer.SendAsync("/request local-demo", timeout.Token);
+            if (response != "Echo: local-demo") throw new InvalidOperationException("The correlated SDK response did not match.");
+        }
+        finally
+        {
+            outgoing.PacketReceived -= clientPeer.PacketReceived;
+            incoming.PacketReceived -= serverPeer.PacketReceived;
+            outgoing.Disconnected -= clientPeer.Disconnected;
+            incoming.Disconnected -= serverPeer.Disconnected;
+        }
     }
 
     private static async Task RunTcpAsync(string role, IPAddress host, int port, CancellationToken cancellationToken)
@@ -222,16 +292,18 @@ internal static class Program
             Console.WriteLine($"[{_name}] disconnected: {e.Reason}");
         }
 
-        public async Task SendAsync(string message, CancellationToken cancellationToken)
+        public event Action<string>? TextReceived;
+
+        public async Task<string?> SendAsync(string message, CancellationToken cancellationToken)
         {
             bool request = message.StartsWith("/request ", StringComparison.OrdinalIgnoreCase);
             bool timeout = message.Equals("/timeout", StringComparison.OrdinalIgnoreCase);
             bool cancel = message.Equals("/cancel", StringComparison.OrdinalIgnoreCase);
             if (!request && !timeout && !cancel)
             {
-                if (!await _send(TextPacketHeader, message, cancellationToken))
-                    Console.WriteLine("[chat] send failed.");
-                return;
+                bool sent = await _send(TextPacketHeader, message, cancellationToken);
+                if (!sent) Console.WriteLine("[chat] send failed.");
+                return sent ? message : null;
             }
 
             var id = Guid.NewGuid();
@@ -247,15 +319,17 @@ internal static class Program
                 if (!await _send(header, payload, requestCancellation.Token))
                 {
                     Console.WriteLine("[request] send failed.");
-                    return;
+                    return null;
                 }
                 string response = await completion.Task.WaitAsync(TimeSpan.FromSeconds(3), requestCancellation.Token);
                 Console.WriteLine($"[response] {response}");
+                return response;
             }
             catch (TimeoutException) { Console.WriteLine("[request] timed out after 3 seconds."); }
             catch (OperationCanceledException) { Console.WriteLine("[request] canceled."); }
             catch (IOException ex) { Console.WriteLine($"[request] {ex.Message}"); }
             finally { _pending.TryRemove(id, out _); }
+            return null;
         }
 
         public async void PacketReceived(object? sender, PacketReceivedEventArgs e)
@@ -273,7 +347,11 @@ internal static class Program
                     }
                 }
                 else if (e.Header.PayloadType == 1 && e.Header.PacketType == PacketType.Notice)
-                    Console.WriteLine($"[{_name}] received: {Encoding.UTF8.GetString(e.Payload.Span)}");
+                {
+                    string text = Encoding.UTF8.GetString(e.Payload.Span);
+                    Console.WriteLine($"[{_name}] received: {text}");
+                    TextReceived?.Invoke(text);
+                }
                 else if (e.Header.PayloadType == 2 && e.Header.PacketType == PacketType.Request)
                 {
                     var request = JsonSerializer.Deserialize<ChatRequest>(e.Payload.Span);
@@ -309,6 +387,8 @@ internal static class Program
     private static void PrintUsage()
     {
         Console.WriteLine("OPNX Protocol Chat Sample - TCP / Named Pipe / Shared Memory");
+        Console.WriteLine("  No arguments / --demo: real local TCP text and request/response demonstration.");
+        Console.WriteLine("  --verify [output-directory]: finite automated local demonstration; nonzero exit on failure.");
         Console.WriteLine("  dotnet run --project src/OPNX.Samples.ProtocolChat -- tcp server|client [IP] [port]");
         Console.WriteLine("  dotnet run --project src/OPNX.Samples.ProtocolChat -- pipe server|client [pipe-name]");
         Console.WriteLine("  dotnet run --project src/OPNX.Samples.ProtocolChat -- shm server|client [channel-name]");

@@ -1,0 +1,7 @@
+<Project>
+  <ItemGroup Condition="'$(OpnxUseLocalSdk)' == 'true'">
+    <PackageReference Remove="OPNX.Lib;OPNX.UI.WPF" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\opnx-lib\src\OPNX.Lib.*\OPNX.Lib.*.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\opnx-ui\src\OPNX.UI.WPF\OPNX.UI.WPF.csproj" Condition="'$(UseWPF)' == 'true'" />
+  </ItemGroup>
+</Project>

@@ -1,29 +1,32 @@
 # OPNX Samples
 
-[Korean](README.ko.md)
+[한국어](README.ko.md)
 
-**C# / .NET 10 samples for video streaming and WPF user interfaces.**
+**C#/.NET samples to start developing VMS and custom monitoring solutions.**
 
-Explore runnable OPNX.Lib and OPNX.UI examples covering a C# RTSP multi-view player, RTSP-to-WebRTC streaming and browser playback, a recording/event playback timeline, a 2D floor-plan editor, WPF controls, system resource monitoring, TCP messaging, Named Pipe and SharedMemory IPC, and in-memory EntityStore CRUD. Use the samples to evaluate Windows desktop video interfaces and communication workflows.
+Explore RTSP/WebRTC video presentation, multi-channel timelines, 2D maps, system monitoring, and themeable UI controls including tree views. Run examples of the screens and behaviors that connect video, maps and device status, then add your application workflows to build your own VMS or integrated monitoring solution.
 
-RTSP viewer · WebRTC browser playback · Playback timeline · 2D map · Control gallery · System monitoring · Protocol chat · EntityStore
+[Choose a sample](#choose-a-starting-point) · [Build](#build) · [Discuss a project](#video-integration-and-custom-development)
 
-[Run the RTSP viewer](#run-rtsp-viewer) · [Run WebRTC](#run-webrtc-viewer) · [Run the timeline](#run-playback-timeline) · [Run 2DMap](#run-2d-map) · [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) · [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) · [Commercial licensing and development inquiries](#commercial-and-oem-inquiries)
+![RTSPViewer four-tile live monitoring layout](docs/images/rtsp-viewer.png)
 
+**Live monitoring UI:** RTSPViewer device navigation and a four-tile video layout. No video source is connected in this static screenshot; the GIF in the RTSPViewer run instructions below demonstrates actual connection and playback.
 
-## Build With OPNX
+![PlaybackTimeline multi-channel recording ranges and event navigation UI](docs/images/playback-timeline.png)
 
-Start with the public SDKs and runnable samples to evaluate the technology, then choose an approach that fits your team and project.
+**Recorded-video navigation UI:** PlaybackTimeline presents multi-channel recording ranges and events on a shared time axis. This sample uses simulated data, without an actual recording backend. Motion GIFs remain with the run instructions; the OPNX.V product demonstration is presented separately.
 
-| Approach | When to choose it |
+## What You Can Build
+
+| Foundation | Screens and features you can build |
 | --- | --- |
-| Evaluation and proof of concept | Check SDK capabilities, device compatibility and integration feasibility |
-| Commercial SDK licensing | Develop your own application with your own team |
-| Technical support and joint development | Discuss help with selected modules, device integrations or product development |
-| OEM development and supply | Discuss a product built and supplied to your requirements |
-| OPNX.V product adoption | Consider the separate VMS product once product information and availability are announced |
+| RTSP/WebRTC viewers | Multi-channel live monitoring and browser video viewing |
+| PlaybackTimeline | Recording/event navigation and thumbnail preview UI |
+| 2D maps | Floor-plan device placement, status and alarms |
+| System monitoring | Server/device resource dashboards |
+| Themeable UI and tree views | Device navigation, configuration, search and result lists |
 
-Commercial use and redistribution require prior written permission. Licensing, development scope and support terms are agreed separately; the public evaluation license does not grant production rights.
+The samples demonstrate how to connect individual building blocks. Implement or integrate recording/search backends, remote-device resource collection, application permissions and storage policies for your system. Timeline recording ranges/events and thumbnails are simulated/generated; 2D-map alarms use simulated input.
 
 ## Choose A Starting Point
 
@@ -42,6 +45,8 @@ Commercial use and redistribution require prior written permission. Licensing, d
 | [`ProtocolChat`](#run-protocol-chat) | — | TCP / Named Pipe / SharedMemory with common chat, request/response, timeout, and cancellation logic | .NET 10; SharedMemory requires Windows |
 | [`EntityStore`](#run-entitystore) | — | In-memory entity CRUD, lookup, copy/update, and change notifications | .NET 10 |
 
+The three GIFs show actual samples built against current local SDK sources. RTSP/WebRTC use synthetic road input over real local RTSP; the timeline uses simulated events and generated thumbnails. [RTSP source](src/OPNX.Samples.RtspViewer) · [WebRTC source](src/OPNX.Samples.WebRtcViewer) · [Timeline source](src/OPNX.Samples.PlaybackTimeline). The OPNX.V clip below is a separate product demonstration.
+
 > **License:** OPNX Samples is source-available, not open-source. Learning, research, testing, and non-commercial evaluation are permitted under [LICENSE.txt](LICENSE.txt). Commercial use, production use, redistribution, and OEM integration require prior written permission from OPNX. The samples do not grant additional rights to OPNX.Lib or OPNX.UI.
 > Internal non-production evaluation, proof of concept, and technical review by commercial organizations are also permitted. See the evaluation guidance below and the English license for scope.
 
@@ -49,11 +54,24 @@ The samples demonstrate individual SDK capabilities and provide starting points 
 
 ## OPNX.V: A Separate Product
 
-The samples isolate individual SDK and UI capabilities. OPNX.V composes the same foundations into a VMS/NVR application under active development, including live monitoring, scheduled recording, recorded-video search, synchronized playback, device management, permissions, logs, events, and alarms.
+### Components And Project Scope
 
-OPNX.V is a separate VMS product built on OPNX.Lib and OPNX.UI. Its application source code will remain private. Product information and availability will be announced separately; the public SDKs and samples can be used without OPNX.V.
+| Component | Role |
+| --- | --- |
+| [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) | C#/.NET video pipelines, streaming, networking and data infrastructure |
+| [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) | Windows WPF controls for monitoring and video review |
+| [OPNX Samples](https://github.com/OPNXLabs/opnx-samples) | Runnable entry points for evaluating individual SDK capabilities |
+| OPNX.V | A private VMS application and project foundation under development |
 
-![OPNX.V multi-channel live monitoring](docs/images/opnx-v-live-monitoring.png)
+The initial OPNX.V configuration is scoped to the first customer's requirements. Its source remains private. Public availability, pricing, advertising model and release dates are not committed here.
+
+### OPNX.V Product Demonstration
+
+OPNX.V demonstrates how the same foundations are composed into actual live-monitoring, recording, search and alarm workflows.
+
+![Actual OPNX.V live monitoring and recorded playback with synthetic road footage](docs/images/opnx-v-live-record-playback.gif)
+
+Synthetic road footage travels over local RTSP into actual OPNX.V live monitoring, recording files and timeline playback. A separate demo database, account and storage were used. The 12-second clip cuts from live to recorded playback and omits the recording wait. It was captured from the app visual tree and video-capture API, without the desktop. This is a product demonstration, separate from the SDK samples and not an installer or a public release.
 
 ## Samples
 
@@ -159,6 +177,10 @@ dotnet build .\OPNX.Samples.slnx -c Debug
 
 ## Run RTSP Viewer
 
+![RTSP Viewer demo](docs/images/rtsp-viewer.gif)
+
+Synthetic road footage passes through actual local RTSP and WPF decoding/display.
+
 ![OPNX RTSP Viewer](docs/images/rtsp-viewer.png)
 
 FFmpeg initialized; source registration and MultiView before connection.
@@ -168,6 +190,10 @@ dotnet run --project src/OPNX.Samples.RtspViewer
 ```
 
 ## Run WebRTC Viewer
+
+![WebRTC Viewer demo](docs/images/webrtc-open-default-browser.gif)
+
+Synthetic road input passes from local RTSP to actual WebRTC playback in the embedded viewer and a separate browser on the same PC.
 
 ![OPNX WebRTC Viewer](docs/images/webrtc-viewer.png)
 
@@ -184,6 +210,10 @@ This sample uses OPNX.Lib RTSP-over-TCP input and WebRTC H.264 output, with a na
 The relay binds to `127.0.0.1` on an automatically selected port and uses an ephemeral player path. Camera credentials remain in memory in the desktop process and are not placed in browser URLs or saved to configuration. Remote access, TURN and production authentication are outside this sample. Closing the application stops the relay and streams. Native DataChannelDotnet dependencies are supplied by OPNX.Lib; Windows x64 is recommended.
 
 ## Run Playback Timeline
+
+![Playback Timeline demo](docs/images/playback-timeline.gif)
+
+This UI sample uses simulated events and generated thumbnails, without a camera or recording backend.
 
 ![OPNX Playback Timeline](docs/images/playback-timeline.png)
 
@@ -291,10 +321,10 @@ WebRtcViewer, PlaybackTimeline, ControlGallery and SystemMonitoring do not requi
 
 All samples use NuGet package references rather than local OPNX source projects.
 
-- `OPNX.Lib`: `0.1.0-preview.20261119.1`
-- `OPNX.UI.WPF`: `0.1.0-preview.20261201.5`
+- `OPNX.Lib`: `0.1.0-preview.20261215.1`
+- `OPNX.UI.WPF`: `0.1.0-preview.20261215.1`
 
-The UI package containing per-range brushes, event preservation, and drawing-time overlap handling is a local validation build and has not been published. Prepare the matching `.nupkg` in a local feed and pass `-p:RestoreAdditionalProjectSources=<feed-path>` when restoring.
+Both versions are published on NuGet.org. Default builds use their current APIs, including selectable timeline events, generated thumbnail previews and the generated loopback RTSP demo. Sibling-source references remain opt-in.
 
 - `Microsoft.Web.WebView2`: `1.0.4258.31` — WebRtcViewer only; the WebView2 Runtime is a separate prerequisite.
 
@@ -328,6 +358,16 @@ The EntityStore sample uses `EntityColumn`, explicit entity/key types, and `Find
 
 The selected packages use `FFmpeg.AutoGen 9.0.1.1`; supply compatible native FFmpeg libraries for the process architecture. The aggregate Lib package requires the ASP.NET Core 10 shared framework and brings DataChannelDotnet native assets. These dependencies also apply when a particular sample does not exercise WebRTC.
 
+## Current SDK and Windows x64 evaluation
+
+All eight samples passed Windows x64 self-contained package builds and automated functional checks from extracted ZIPs using published Lib/UI `0.1.0-preview.20261215.1`. Tests ran on the current development PC; clean Windows, browser-downloaded archives and real-device ONVIF interoperability were not tested.
+
+All eight samples restore the published SDK packages by default and retain opt-in sibling-source builds. See [Windows x64 build, run and verification guide](docs/windows-x64.md) for package/source commands, EXE verification and remaining distribution gates.
+
+Current builds add generated H.264 over real loopback RTSP to both viewers, individually selectable overlapping timeline events and generated click thumbnails, read-only map monitoring with simulated alarms, and finite functional verification for all eight samples. Camera input and existing map editing remain available. Demonstration images/alarms are explicitly synthetic.
+
+Local ZIPs are **internal validation builds, not cleared for public redistribution**. WebRtcViewer requires an existing WebView2 Runtime. FFmpeg corresponding source/build materials, native WebRTC provenance/notices and clean-Windows/download testing remain release gates.
+
 ## License
 
 OPNX Samples is source-available, but it is not licensed as permissive open-source software.
@@ -343,14 +383,37 @@ See [LICENSE.txt](LICENSE.txt) for full terms. A Korean reference translation is
 - [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib)
 - [OPNX.UI](https://github.com/OPNXLabs/opnx-ui)
 
+## Video Integration And Custom Development
+
+OPNX works with customers to connect video to their existing systems and operator workflows. Start with a scoped paid proof of concept (PoC), then agree the development, integration, OEM supply or joint-development scope that the results support.
+
+| Project need | Scope to discuss |
+| --- | --- |
+| VMS/NVR or an existing monitoring system | Camera connectivity, live viewing, recording/search and operator UI integration |
+| RTSP/WebRTC streaming | Desktop or browser delivery, signaling and deployment constraints |
+| AI or sensor events | Mapping external events to devices and timestamps, then connecting alarms and video review |
+| Weather data and road-risk events | Data-source integration, event mapping and development/validation collaboration |
+
+Object detection, black-ice detection and weather-linked road-risk handling are examples of potential project or validation work. They are not claims of completed field deployments, certification, validated safety performance or generally available OPNX features.
+
+### From A Paid PoC To Delivery
+
+1. Share the existing system, video/data interfaces, operator scenario and deployment constraints.
+2. Agree a narrow paid PoC, inputs, deliverables and acceptance criteria before work begins.
+3. Use the results to agree the implementation, delivery, source-code rights, support and commercial permissions in writing.
+
+For a project discussion, contact **opnx@opnx.kr** or visit [OPNX](https://www.opnx.kr/). A useful first brief names the system to integrate, the expected input/output and one workflow to demonstrate. Do not send credentials or private footage in the initial inquiry.
+
+Public SDK code and samples provide a technical evaluation entry point. Internal non-production evaluation is distinct from paid customer work; the public license does not authorize production, customer-facing use, commercial integration or redistribution. SDK-only licensing can also be discussed where it fits the project.
+
 ## Commercial And OEM Inquiries
 
-Discuss commercial SDK licensing, technical support, device integration, joint development or OEM supply with OPNX. Usage and distribution rights, deliverables and support scope are defined by a separate agreement. Source-code delivery and modification rights for OEM projects are also agreed separately. OPNX.V product information and availability will be announced separately.
+Discuss video integration, scoped paid PoCs, custom development, OEM delivery or joint development for your existing system. Development deliverables, permitted use/distribution, source-code delivery and modification rights, and support are agreed separately in writing. A project inquiry or PoC discussion does not itself grant these rights.
 
-OPNX Samples is developed and distributed by 오픈엑스 (OPNX), a business registered in the Republic of Korea.
+- Website: [OPNX](https://www.opnx.kr/)
+- Project inquiries: **opnx@opnx.kr**
 
-- [https://www.opnx.kr/](https://www.opnx.kr/)
-- `opnx@opnx.kr`
+Source-available OPNX code is not open-source software. The public license permits learning, evaluation, research, testing and non-commercial use within its terms, including internal non-production evaluation, proof-of-concept work and technical review by commercial organizations. It does not permit production, customer-facing or revenue-generating use, redistribution, sublicensing or inclusion in a commercial product or service. Commercial use and redistribution require prior written permission. The English license controls; dependencies and third-party notices remain separate.
 
 ## Security And Contributions
 
