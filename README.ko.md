@@ -4,7 +4,13 @@
 
 **VMS와 맞춤 관제 솔루션 개발을 시작하는 C#/.NET 샘플입니다.**
 
-RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니터링, 테마를 지원하는 기본 UI와 트리뷰까지 제공합니다. 영상·지도·장치 상태를 연결하는 화면과 동작을 실행 예제로 확인하고, 필요한 업무 흐름을 더해 자체 VMS나 통합 관제 솔루션으로 확장할 수 있습니다.
+YOLO 이미지 분석과 RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니터링, 테마를 지원하는 기본 UI와 트리뷰까지 제공합니다. 영상·지도·장치 상태를 연결하는 화면과 동작을 실행 예제로 확인하고, 필요한 업무 흐름을 더해 자체 VMS나 통합 관제 솔루션으로 확장할 수 있습니다.
+
+**Build on OPNX. Focus on your domain.**
+
+영상 분야의 전문 지식이나 경험이 많지 않아도 C#/.NET으로 본인의 산업에 필요한 영상 솔루션 개발을 시작하세요. 공개 소스·NuGet 패키지·실행 샘플과 선호하는 코딩 AI를 활용해 OPNX의 재사용 가능한 기반 기술 위에서 비즈니스 로직 개발에 집중할 수 있습니다.
+
+코딩 AI는 개발자가 선택하는 외부 도구이며, OPNX에 내장된 기능이 아닙니다.
 
 **[Windows x64 샘플 다운로드](https://github.com/OPNXLabs/opnx-samples/releases)**
 
@@ -32,16 +38,32 @@ RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니
 
 샘플은 각 구성 요소의 연결 방법을 보여주는 개발 기반입니다. 실제 녹화·검색 백엔드, 외부 장치의 자원 수집, 업무별 권한·저장 정책은 적용 시스템에 맞게 구현·연동합니다. 타임라인의 녹화 구간·이벤트와 썸네일은 모의 데이터·생성 이미지이며, 2D맵 알람은 모의 입력입니다.
 
+### 응용 개발 시나리오
+
+| 응용 분야 | 개발할 수 있는 활용 기능 |
+| --- | --- |
+| VMS/NVR | 카메라 연결·제어, 다채널 라이브 화면, 녹화·이벤트 탐색과 영상 확인 흐름 |
+| AI 영상보안 | 프레임·추론 파이프라인, 객체 표시, 감지 이벤트 화면과 알람 흐름 |
+| 주차·출입 관제 | 차로·출입구 영상, 인식 이벤트 표시와 장치 연계 입출차 업무 흐름 |
+| 교통·도로안전 | 도로 카메라 화면, 센서·기상 이벤트 표시와 위치 기반 영상 확인 |
+| 스마트팩토리·머신비전 | 프레임 변환, 검사·추론 연계와 설비 상태 영상 대시보드 |
+| RTSP–WebRTC | RTSP 영상 중계와 브라우저 영상 확인 화면 |
+| IoT 통합관제·맵 | 도면 위 장치 배치, 센서·상태 표시와 이벤트 연계 영상 화면 |
+
+위 사례는 개발 가능한 응용 분야입니다. OPNX.AI는 YOLO 모델을 실행해 이미지 분석 결과를 제공합니다. 백엔드·비즈니스 로직·외부 장비 및 AI 모델 연동·현장 검증은 프로젝트에 맞게 구성하고, AI 생성 코드는 선택한 패키지의 실제 API와 대조합니다. OPNX.UI는 화면·상호작용을, OPNX.Lib는 영상·통신·데이터 기반을 제공하며 OPNX.V의 비공개 제품 구현과 운영 기술은 포함하지 않습니다.
+
 ## 시작할 샘플을 선택하세요
 
 - **RTSP 데스크톱 플레이어:** `RtspViewer`는 RTSP 영상을 FFmpeg로 디코딩해 WPF MultiView에 표시합니다.
 - **WebRTC 브라우저 플레이어:** `WebRtcViewer`는 H.264 RTSP 소스를 WebRTC로 중계하고 WebView2 또는 같은 장비의 외부 브라우저에서 재생합니다.
+- **YOLO 이미지 분석:** `Yolo`에서 ONNX 모델로 객체를 검출하고 이미지 위에 위치와 신뢰도를 표시합니다.
 - **녹화·이벤트 타임라인 UI:** `PlaybackTimeline`은 모의 녹화 구간과 이벤트를 사용해 시간 탐색·선택·표시 설정을 보여줍니다. 실제 녹화 파일을 재생하는 샘플은 아닙니다.
 
 | 샘플 | 미리보기 | 확인할 수 있는 기능 | 요구사항 |
 | --- | --- | --- | --- |
 | [`RtspViewer`](#rtsp-viewer-실행) | <a href="docs/images/rtsp-viewer.png"><img src="docs/images/rtsp-viewer.png" alt="OPNX RtspViewer" width="240"></a> | RTSP 입력, FFmpeg 디코딩, WPF 영상 표시, 카메라 탐색 및 구성 가능한 MultiView | Windows, .NET 10, 자동 복원되는 x64 FFmpeg 런타임, RTSP 소스 |
 | [`WebRtcViewer`](#webrtc-viewer-실행) | <a href="docs/images/webrtc-viewer.png"><img src="docs/images/webrtc-viewer.png" alt="OPNX WebRtcViewer" width="240"></a> | RTSP → WebRTC → WebView2 / 브라우저 영상 재생과 수신 통계 | Windows, .NET 10, WebView2 Runtime, H.264 RTSP 소스 |
+| [`Yolo`](#yolo-이미지-분석-실행) | <a href="docs/images/yolo-image-analysis.png"><img src="docs/images/yolo-image-analysis.png" alt="OPNX YOLO" width="240"></a> | ONNX 모델로 객체 검출, 분할, 포즈, 회전 경계 상자 및 분류 결과 확인 | Windows x64, .NET 10, ONNX 모델과 이미지 |
 | [`PlaybackTimeline`](#playback-timeline-실행) | <a href="docs/images/playback-timeline.png"><img src="docs/images/playback-timeline.png" alt="OPNX PlaybackTimeline" width="240"></a> | 다채널 녹화 구간, 이벤트, 시간 탐색, 선택 및 타임라인 스타일 | Windows 및 .NET 10 |
 | [`2DMap`](#2dmap-실행) | <a href="docs/images/2d-map.png"><img src="docs/images/2d-map.png" alt="OPNX 2DMap 편집기" width="240"></a> | 도면·도형·이미지·문자·폴리라인·회전·Undo/Redo·JSON | Windows, .NET 10, 프로젝트에 지정된 OPNX.UI.WPF 패키지 |
 | [`ControlGallery`](#control-gallery-실행) | <a href="docs/images/control-gallery.png"><img src="docs/images/control-gallery.png" alt="OPNX ControlGallery" width="240"></a> | 기본·운영 컨트롤, 즉시 테마·강조색 전환, 트리/목록 검색·페이징 | Windows 및 .NET 10 |
@@ -51,7 +73,7 @@ RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니
 
 세 GIF는 현재 로컬 SDK의 실제 샘플 화면입니다. RTSP·WebRTC는 합성 도로 입력을 실제 로컬 RTSP로 전달해 재생했고, 타임라인은 모의 이벤트·생성 썸네일을 사용합니다. [RTSP 소스](src/OPNX.Samples.RtspViewer) · [WebRTC 소스](src/OPNX.Samples.WebRtcViewer) · [타임라인 소스](src/OPNX.Samples.PlaybackTimeline). 아래 OPNX.V 영상은 별도 제품 데모입니다.
 
-> **라이선스:** OPNX Samples는 오픈 소스가 아닌 source-available 소프트웨어입니다. [LICENSE.txt](LICENSE.txt)에 따라 학습, 연구, 테스트 및 비상업적 평가에 사용할 수 있습니다. 상업적 사용, 운영 환경 사용, 재배포 및 OEM 통합에는 OPNX의 사전 서면 허가가 필요합니다. 샘플은 OPNX.Lib 또는 OPNX.UI에 대한 추가 권리를 부여하지 않습니다.
+> **라이선스:** OPNX Samples는 오픈 소스가 아닌 source-available 소프트웨어입니다. [LICENSE.txt](LICENSE.txt)에 따라 학습, 연구, 테스트 및 비상업적 평가에 사용할 수 있습니다. 상업적 사용, 운영 환경 사용, 재배포 및 OEM 통합에는 OPNX의 사전 서면 허가가 필요합니다. 샘플은 OPNX.Lib, OPNX.UI 또는 OPNX.AI에 대한 추가 권리를 부여하지 않습니다.
 > 기업 내부의 비운영 평가·PoC·기술 검토도 허용됩니다. 상세 범위는 아래 평가 안내와 영문 라이선스를 확인하세요.
 
 샘플은 개별 SDK 기능과 구성 방법을 확인하고 애플리케이션 개발을 시작하기 위한 실행 예제입니다. 완성된 VMS·NVR·주차관제 제품은 아니며, 실제 솔루션에는 업무 로직·장비 연동·권한·저장 정책과 운영 구성이 추가로 필요합니다. 주차관제의 차량번호 인식·차단기 제어·정산 기능은 별도 개발 또는 연동 대상입니다.
@@ -65,9 +87,9 @@ RTSP·WebRTC 영상 표시부터 다채널 타임라인, 2D맵, 시스템 모니
 | [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) | C#/.NET 영상 파이프라인, 스트리밍·네트워크·데이터 기반 |
 | [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) | Windows WPF 관제·영상 확인 UI 컨트롤 |
 | [OPNX Samples](https://github.com/OPNXLabs/opnx-samples) | SDK의 개별 기능을 실행해 보는 평가 진입점 |
-| OPNX.V | 비공개로 개발 중인 VMS 제품·프로젝트 기반 |
+| OPNX.V | 1.0 핵심 기능 개발을 완료한 소스 비공개 분산형 VMS/NVR 제품이자 OPNX SDK의 실제 적용 사례 |
 
-OPNX.V의 초기 구성은 첫 고객의 요구 범위에 맞춰 정합니다. 소스 코드는 비공개로 유지하며, 여기서 공개 여부·가격·광고 모델·출시일을 확약하지 않습니다.
+OPNX.V는 1.0 핵심 기능 개발을 완료했으며, 현재 라이선스 관리, 설치 패키지 구성, 배포 및 현장 검증을 준비하고 있습니다. 초기 제품 구성과 상용화 방향은 고객 요구사항 및 현장 환경을 고려하여 구체화할 예정입니다. 소스 코드는 비공개로 유지하며, 여기서 공개 여부·가격·광고 모델·출시일을 확약하지 않습니다.
 
 ### OPNX.V 제품 데모
 
@@ -83,6 +105,7 @@ OPNX.V는 같은 기반을 라이브 관제·녹화·검색·알람 등의 실�
 - `OPNX.Samples.WebRtcViewer`: RTSP H.264 영상을 WebRTC로 중계해 WebView2와 외부 브라우저에서 재생하는 WPF 샘플입니다.
 - `OPNX.Samples.PlaybackTimeline`: OPNX.Lib 데이터 모델과 OPNX.UI.WPF 타임라인 컨트롤을 사용하는 WPF 재생 타임라인 샘플입니다.
 - `OPNX.Samples.ControlGallery`: 기본·운영 컨트롤과 즉시 테마 전환, 검색 가능한 트리/목록·페이징·알림·선택적 트레이 기능을 제공하는 WPF 갤러리입니다.
+- `OPNX.Samples.Yolo`: OPNX.AI로 ONNX 모델을 실행하고 OPNX.UI 뷰어에 분석 결과를 표시하는 WPF 샘플입니다.
 - `OPNX.Samples.SystemMonitoring`: OPNX.UI 실시간 게이지·테마·탭·자원 목록을 사용하는 로컬 시스템 모니터링 샘플입니다.
 - `OPNX.Samples.ProtocolChat`: OPNX.Lib의 TCP, Named Pipe, SharedMemory에서 패킷과 메시지 처리를 공유하는 콘솔 채팅 샘플입니다.
 - `OPNX.Samples.EntityStore`: OPNX.Lib의 메모리 기반 엔티티 CRUD, 조회, 복사/업데이트, 변경 이벤트를 사용하는 콘솔 EntityStore 샘플입니다.
@@ -108,7 +131,7 @@ OPNX.V는 같은 기반을 라이브 관제·녹화·검색·알람 등의 실�
 
 ## 사용한 OPNX 컴포넌트
 
-이 샘플들은 OPNX.Lib와 OPNX.UI만으로 작은 애플리케이션을 구성하는 방법을 보여주기 위한 예제입니다.
+이 샘플들은 OPNX.Lib, OPNX.UI, OPNX.AI를 활용해 작은 애플리케이션을 구성하는 방법을 보여줍니다.
 
 OPNX.V 서버, 저장소, 사용자, 권한, 장치 관리, 녹화 모델에는 의존하지 않습니다.
 
@@ -210,6 +233,20 @@ Windows, .NET 10, Microsoft Edge WebView2 Runtime이 필요합니다. `rtsp://` 
 OPNX.Lib의 RTSP-over-TCP 수신과 WebRTC H.264 송출을 연결하고, WebView2 안의 HTML `<video>`로 재생합니다. FFmpeg DLL은 필요하지 않습니다. 브라우저와 협상한 프로파일에 맞는 H.264 카메라 스트림을 선택하세요. H.265 변환과 오디오 전달은 포함하지 않습니다. 플레이어에는 수신 해상도·FPS·비트레이트가 표시됩니다. 새 플레이어는 다음 키프레임부터 재생하며 로컬 플레이어는 최대 4개까지 연결할 수 있습니다.
 
 중계 서버는 자동 선택한 포트의 `127.0.0.1`에만 바인딩하고 실행마다 새로운 플레이어 경로를 사용합니다. 카메라 계정 정보는 데스크톱 프로세스 메모리에만 보관하며 브라우저 URL이나 설정 파일에 저장하지 않습니다. 원격 접속·TURN·운영용 인증은 이 샘플의 범위에 포함하지 않습니다. 앱을 종료하면 서버와 스트림도 종료됩니다. 네이티브 DataChannelDotnet 의존성은 OPNX.Lib가 제공하며 Windows x64 실행을 권장합니다.
+
+## YOLO 이미지 분석 실행
+
+![AI로 생성한 도로 장면에서 YOLO26s로 차량과 보행자를 검출한 화면](docs/images/yolo-image-analysis.png)
+
+[OPNX.AI](https://github.com/OPNXLabs/opnx-ai) NuGet 패키지를 사용하는 샘플입니다. 위 화면은 AI로 생성한 교통 장면에서 YOLO26s가 검출한 31건의 결과입니다. 실행 로그에서 모델 로딩, 이미지 준비, 추론, 그리기 시간을 확인할 수 있습니다.
+
+Windows x64에서 .NET 10 SDK를 설치하고 저장소 루트에서 실행하세요. 모델과 가중치는 샘플에 포함되지 않으므로 [지원 모델과 이용 조건](https://github.com/OPNXLabs/opnx-ai#models)을 확인하고 ONNX 파일과 이미지를 준비하세요.
+
+```powershell
+dotnet run --project src/OPNX.Samples.Yolo
+```
+
+모델 버전과 Task를 선택하세요. `None`은 모델의 기본 작업을 사용합니다. CPU 또는 CUDA를 선택하고 ONNX 파일을 먼저 지정한 뒤 이미지를 열면 분석이 시작됩니다. CUDA는 호환되는 NVIDIA 런타임이 필요합니다. 같은 설정으로 다시 실행하려면 **Analyze**를 누르세요.
 
 ## Playback Timeline 실행
 
@@ -364,9 +401,11 @@ EntityStore 샘플은 `EntityColumn`, 명시적인 엔티티·키 타입과 `Fin
 
 ## 최신 SDK와 Windows x64 체험
 
+아래 Windows x64 ZIP 검증 기록은 기존 8개 샘플에 해당합니다. YOLO 샘플은 위 실행 안내에 따라 소스에서 실행하세요.
+
 공개 Lib·UI `0.1.0-preview.20261215.1`을 사용해 8개 샘플의 Windows x64 자체 포함 빌드와 ZIP 압축 해제본 자동 기능 검증을 통과했습니다. 현재 개발 PC에서 검증했으며 깨끗한 Windows·브라우저 다운로드 실행·ONVIF 실장비 상호운용 검증은 수행하지 않았습니다.
 
-8개 샘플은 기본적으로 공개 SDK 패키지를 복원하며 형제 소스 빌드도 선택적으로 지원합니다. 패키지·소스 빌드 명령, EXE 검증과 남은 배포 조건은 [Windows x64 안내](docs/windows-x64.md)를 참고하세요.
+기존 8개 샘플은 기본적으로 공개 SDK 패키지를 복원하며 형제 소스 빌드도 선택적으로 지원합니다. 패키지·소스 빌드 명령, EXE 검증과 남은 배포 조건은 [Windows x64 안내](docs/windows-x64.md)를 참고하세요.
 
 최신 모드에서는 두 뷰어의 자체 생성 H.264→실제 루프백 RTSP, 타임라인 겹침 이벤트 개별 선택·클릭 생성 썸네일, 도면 읽기 전용 관제·모의 알람, 8개 샘플의 자동 기능 검증을 제공합니다. 기존 카메라 입력과 도면 편집은 유지됩니다. 데모 이미지·알람은 실제 자료가 아닙니다.
 
@@ -378,12 +417,13 @@ OPNX Samples는 source-available 형태로 공개되지만 permissive open-sourc
 
 OPNX 소유 샘플 코드는 학습, 평가, 연구, 테스트 및 기타 비상업적 목적으로 사용할 수 있습니다. 상업적 사용, 재배포, OEM 통합, 상업 제품 또는 서비스에의 포함에는 OPNX의 사전 서면 허가가 필요합니다.
 
-샘플 공개는 OPNX.Lib, OPNX.UI, FFmpeg 또는 다른 의존성의 상업적 사용이나 재배포 권한을 부여하지 않습니다. 각 컴포넌트에는 해당 컴포넌트의 라이선스가 적용됩니다.
+샘플 공개는 OPNX.Lib, OPNX.UI, OPNX.AI, FFmpeg 또는 다른 의존성의 상업적 사용이나 재배포 권한을 부여하지 않습니다. 각 컴포넌트에는 해당 컴포넌트의 라이선스가 적용됩니다.
 
 자세한 조건은 [LICENSE.txt](LICENSE.txt)를 확인하십시오. 한국어 참고 번역은 [LICENSE.ko.txt](LICENSE.ko.txt)에서 확인할 수 있습니다. 의존성 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)를 확인하십시오.
 
 ## 관련 프로젝트
 
+- [OPNX.AI](https://github.com/OPNXLabs/opnx-ai)
 - [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib)
 - [OPNX.UI](https://github.com/OPNXLabs/opnx-ui)
 

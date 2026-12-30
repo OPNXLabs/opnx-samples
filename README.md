@@ -4,7 +4,13 @@
 
 **C#/.NET samples to start developing VMS and custom monitoring solutions.**
 
-Explore RTSP/WebRTC video presentation, multi-channel timelines, 2D maps, system monitoring, and themeable UI controls including tree views. Run examples of the screens and behaviors that connect video, maps and device status, then add your application workflows to build your own VMS or integrated monitoring solution.
+Explore YOLO image analysis, RTSP/WebRTC video presentation, multi-channel timelines, 2D maps, system monitoring, and themeable UI controls including tree views. Run examples of the screens and behaviors that connect video, maps and device status, then add your application workflows to build your own VMS or integrated monitoring solution.
+
+**Build on OPNX. Focus on your domain.**
+
+Build video solutions for your industry with your C#/.NET skills, even with limited video experience. Use public source code, NuGet packages and runnable samples with your preferred coding AI to build on reusable OPNX foundations and focus on your business logic.
+
+Use the external coding AI tools you prefer; OPNX does not include an AI coding assistant.
 
 **[Download Windows x64 samples](https://github.com/OPNXLabs/opnx-samples/releases)**
 
@@ -32,16 +38,32 @@ Open a release and select `OPNX.Samples-win-x64.zip` under **Assets**.
 
 The samples demonstrate how to connect individual building blocks. Implement or integrate recording/search backends, remote-device resource collection, application permissions and storage policies for your system. Timeline recording ranges/events and thumbnails are simulated/generated; 2D-map alarms use simulated input.
 
+### Application Scenarios
+
+| Domain | Features you can develop |
+| --- | --- |
+| VMS/NVR | Camera connectivity and control, multi-channel live views, recording/event navigation and video review workflows |
+| AI video security | Frame-to-inference pipelines, object overlays, detection-event views and alarm workflows |
+| Parking and access | Lane and entrance video, recognition-event displays and device-linked entry/exit workflows |
+| Traffic and road safety | Road-camera views, sensor/weather event displays and location-based video review |
+| Smart factories and machine vision | Frame conversion, inspection/inference integration and equipment-status video dashboards |
+| RTSP–WebRTC | RTSP video relays and browser viewing interfaces |
+| IoT monitoring and maps | Floor-plan device placement, sensor/status displays and event-linked video views |
+
+These scenarios illustrate what you can build. OPNX.AI provides YOLO inference for image analysis. Each project supplies the required backends, business logic, external device/AI model integrations and field validation; check generated code against the selected package APIs. OPNX.UI provides presentation and interaction, while OPNX.Lib supplies video, communication and data foundations. OPNX.V's private product implementation and operational technology are not included.
+
 ## Choose A Starting Point
 
 - **RTSP desktop player:** `RtspViewer` decodes RTSP video with FFmpeg and displays it in a WPF MultiView.
 - **WebRTC browser player:** `WebRtcViewer` bridges an H.264 RTSP source to WebRTC for playback in WebView2 or an external browser on the same machine.
+- **YOLO image analysis:** `Yolo` runs an ONNX model and overlays object locations and confidence scores on an image.
 - **Recording/event timeline UI:** `PlaybackTimeline` demonstrates time navigation, selection and appearance settings using simulated recordings and events; it does not play recorded media files.
 
 | Sample | Preview | What it demonstrates | Requirements |
 | --- | --- | --- | --- |
 | [`RtspViewer`](#run-rtsp-viewer) | <a href="docs/images/rtsp-viewer.png"><img src="docs/images/rtsp-viewer.png" alt="OPNX RtspViewer" width="240"></a> | RTSP input, FFmpeg decoding, WPF video presentation, camera navigation, and configurable MultiView | Windows, .NET 10, automatically restored x64 FFmpeg runtime, RTSP source |
 | [`WebRtcViewer`](#run-webrtc-viewer) | <a href="docs/images/webrtc-viewer.png"><img src="docs/images/webrtc-viewer.png" alt="OPNX WebRtcViewer" width="240"></a> | RTSP → WebRTC → WebView2 / browser video, live receive statistics | Windows, .NET 10, WebView2 Runtime, H.264 RTSP source |
+| [`Yolo`](#run-yolo-image-analysis) | <a href="docs/images/yolo-image-analysis.png"><img src="docs/images/yolo-image-analysis.png" alt="OPNX YOLO" width="240"></a> | Object detection, segmentation, pose, oriented boxes and classification with compatible ONNX models | Windows x64, .NET 10, ONNX model and image |
 | [`PlaybackTimeline`](#run-playback-timeline) | <a href="docs/images/playback-timeline.png"><img src="docs/images/playback-timeline.png" alt="OPNX PlaybackTimeline" width="240"></a> | Multi-channel recording ranges, events, time navigation, selection, and timeline styling | Windows and .NET 10 |
 | [`2DMap`](#run-2d-map) | <a href="docs/images/2d-map.png"><img src="docs/images/2d-map.png" alt="OPNX 2DMap editor" width="240"></a> | Floor-plan editing, shapes/images/text/polylines, rotation, undo/redo and JSON | Windows, .NET 10, the OPNX.UI.WPF package selected by the project |
 | [`ControlGallery`](#run-control-gallery) | <a href="docs/images/control-gallery.png"><img src="docs/images/control-gallery.png" alt="OPNX ControlGallery" width="240"></a> | Basic/operational controls, live themes and accents, tree/list search and paging | Windows and .NET 10 |
@@ -51,7 +73,7 @@ The samples demonstrate how to connect individual building blocks. Implement or 
 
 The three GIFs show actual samples built against current local SDK sources. RTSP/WebRTC use synthetic road input over real local RTSP; the timeline uses simulated events and generated thumbnails. [RTSP source](src/OPNX.Samples.RtspViewer) · [WebRTC source](src/OPNX.Samples.WebRtcViewer) · [Timeline source](src/OPNX.Samples.PlaybackTimeline). The OPNX.V clip below is a separate product demonstration.
 
-> **License:** OPNX Samples is source-available, not open-source. Learning, research, testing, and non-commercial evaluation are permitted under [LICENSE.txt](LICENSE.txt). Commercial use, production use, redistribution, and OEM integration require prior written permission from OPNX. The samples do not grant additional rights to OPNX.Lib or OPNX.UI.
+> **License:** OPNX Samples is source-available, not open-source. Learning, research, testing, and non-commercial evaluation are permitted under [LICENSE.txt](LICENSE.txt). Commercial use, production use, redistribution, and OEM integration require prior written permission from OPNX. The samples do not grant additional rights to OPNX.Lib, OPNX.UI or OPNX.AI.
 > Internal non-production evaluation, proof of concept, and technical review by commercial organizations are also permitted. See the evaluation guidance below and the English license for scope.
 
 The samples demonstrate individual SDK capabilities and provide starting points for application development. They are not complete VMS, NVR or parking-management products. A complete solution also needs application-specific workflows, device integrations, permissions, storage policies and operational configuration. License-plate recognition, barrier control and payment functions for parking-management projects require separate development or integration.
@@ -65,9 +87,9 @@ The samples demonstrate individual SDK capabilities and provide starting points 
 | [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) | C#/.NET video pipelines, streaming, networking and data infrastructure |
 | [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) | Windows WPF controls for monitoring and video review |
 | [OPNX Samples](https://github.com/OPNXLabs/opnx-samples) | Runnable entry points for evaluating individual SDK capabilities |
-| OPNX.V | A private VMS application and project foundation under development |
+| OPNX.V | A closed-source distributed VMS/NVR product with its core v1.0 functionality implemented, demonstrating the practical application of OPNX SDK |
 
-The initial OPNX.V configuration is scoped to the first customer's requirements. Its source remains private. Public availability, pricing, advertising model and release dates are not committed here.
+The core functionality of OPNX.V 1.0 has been implemented. License management, installation packaging, deployment, and field validation are currently being prepared. Initial product configurations and commercialization plans will be refined based on customer requirements and deployment environments. Its source remains private; public availability, pricing, advertising model and release dates are not committed here.
 
 ### OPNX.V Product Demonstration
 
@@ -83,6 +105,7 @@ Synthetic road footage travels over local RTSP into actual OPNX.V live monitorin
 - `OPNX.Samples.WebRtcViewer`: A WPF RTSP-to-WebRTC bridge with an embedded WebView2 player and a shared external-browser player.
 - `OPNX.Samples.PlaybackTimeline`: A WPF playback timeline sample using OPNX.Lib data models and OPNX.UI.WPF timeline controls.
 - `OPNX.Samples.ControlGallery`: Interactive basic and operational controls with live palette switching, a searchable tree/list, paging, notifications, and optional tray integration.
+- `OPNX.Samples.Yolo`: A WPF sample that runs ONNX models with OPNX.AI and displays the results in an OPNX.UI viewer.
 - `OPNX.Samples.SystemMonitoring`: Local resource monitoring with live OPNX.UI gauges, themed tabs, and resource lists.
 - `OPNX.Samples.ProtocolChat`: A console chat sample sharing packet and message handling across TCP, Named Pipe, and SharedMemory.
 - `OPNX.Samples.EntityStore`: A console EntityStore sample using OPNX.Lib in-memory entity CRUD, lookup, copy/update, and change events.
@@ -108,7 +131,7 @@ Release screenshots appear in the starting-point previews and run instructions, 
 
 ## Used OPNX Components
 
-The samples show how OPNX.Lib and OPNX.UI can be used together in small applications.
+The samples show how to use OPNX.Lib, OPNX.UI and OPNX.AI in small applications.
 
 They do not depend on OPNX.V server, storage, user, permission, device-management, or recording models.
 
@@ -212,6 +235,20 @@ Windows, .NET 10 and the Microsoft Edge WebView2 Runtime are required. Enter an 
 This sample uses OPNX.Lib RTSP-over-TCP input and WebRTC H.264 output, with a native HTML `<video>` player embedded through WebView2. It requires no FFmpeg binaries. Select an H.264 camera stream compatible with the negotiated browser profile; H.265 transcoding and audio forwarding are not included. The player shows received resolution, FPS and bitrate. A newly connected player waits for the next keyframe. Up to four local players can connect.
 
 The relay binds to `127.0.0.1` on an automatically selected port and uses an ephemeral player path. Camera credentials remain in memory in the desktop process and are not placed in browser URLs or saved to configuration. Remote access, TURN and production authentication are outside this sample. Closing the application stops the relay and streams. Native DataChannelDotnet dependencies are supplied by OPNX.Lib; Windows x64 is recommended.
+
+## Run YOLO Image Analysis
+
+![YOLO26s detecting vehicles and pedestrians in an AI-generated traffic scene](docs/images/yolo-image-analysis.png)
+
+This sample uses the [OPNX.AI](https://github.com/OPNXLabs/opnx-ai) NuGet package. The screenshot shows 31 detections from YOLO26s on an AI-generated traffic scene. The log reports model loading, image preparation, prediction and drawing times.
+
+Install the .NET 10 SDK on Windows x64 and run the command from the repository root. Bring your own ONNX model and image. See [supported models and licensing](https://github.com/OPNXLabs/opnx-ai#models).
+
+```powershell
+dotnet run --project src/OPNX.Samples.Yolo
+```
+
+Choose the model version and task. Select `None` to use the model default. Choose CPU or CUDA, select the ONNX file, then open the image to start inference. CUDA requires compatible NVIDIA libraries. Click **Analyze** to repeat the run with the same settings.
 
 ## Run Playback Timeline
 
@@ -364,9 +401,11 @@ The selected packages use `FFmpeg.AutoGen 9.0.1.1`; supply compatible native FFm
 
 ## Current SDK and Windows x64 evaluation
 
+The Windows x64 ZIP verification below covers the eight original samples. Run the YOLO sample from source as described above.
+
 All eight samples passed Windows x64 self-contained package builds and automated functional checks from extracted ZIPs using published Lib/UI `0.1.0-preview.20261215.1`. Tests ran on the current development PC; clean Windows, browser-downloaded archives and real-device ONVIF interoperability were not tested.
 
-All eight samples restore the published SDK packages by default and retain opt-in sibling-source builds. See [Windows x64 build, run and verification guide](docs/windows-x64.md) for package/source commands, EXE verification and remaining distribution gates.
+The eight original samples restore the published SDK packages by default and retain opt-in sibling-source builds. See [Windows x64 build, run and verification guide](docs/windows-x64.md) for package/source commands, EXE verification and remaining distribution gates.
 
 Current builds add generated H.264 over real loopback RTSP to both viewers, individually selectable overlapping timeline events and generated click thumbnails, read-only map monitoring with simulated alarms, and finite functional verification for all eight samples. Camera input and existing map editing remain available. Demonstration images/alarms are explicitly synthetic.
 
@@ -378,12 +417,13 @@ OPNX Samples is source-available, but it is not licensed as permissive open-sour
 
 The OPNX-owned sample code may be used for learning, evaluation, research, testing, and other non-commercial purposes. Commercial use, redistribution, OEM integration, or inclusion in commercial products or services requires prior written permission from OPNX.
 
-Publishing these samples does not grant commercial or redistribution rights to OPNX.Lib, OPNX.UI, FFmpeg, or any other dependency. Each component remains subject to its own license.
+Publishing these samples does not grant commercial or redistribution rights to OPNX.Lib, OPNX.UI, OPNX.AI, FFmpeg, or any other dependency. Each component remains subject to its own license.
 
 See [LICENSE.txt](LICENSE.txt) for full terms. A Korean reference translation is available at [LICENSE.ko.txt](LICENSE.ko.txt). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for dependency notices.
 
 ## Related Projects
 
+- [OPNX.AI](https://github.com/OPNXLabs/opnx-ai)
 - [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib)
 - [OPNX.UI](https://github.com/OPNXLabs/opnx-ui)
 

@@ -1,0 +1,76 @@
+<Window x:Class="OPNX.Samples.Yolo.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:opnx="clr-namespace:OPNX.UI.WPF.Controls;assembly=OPNX.UI.WPF"
+ Title="OPNX YOLO" Width="1240" Height="860" MinWidth="1080" MinHeight="720"
+ WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResizeWithGrip"
+ FontFamily="Segoe UI" FontSize="13"
+ Background="{DynamicResource Common.Brush.Background}" Foreground="{DynamicResource Common.Brush.Foreground}"
+>
+ <Grid>
+  <Grid.RowDefinitions><RowDefinition Height="48"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="178"/></Grid.RowDefinitions>
+  <opnx:OpnxTitlebar Background="{DynamicResource Common.Brush.Panel.Background}" ButtonForeground="{DynamicResource Common.Brush.Foreground}"
+   ButtonSize="30" ButtonMargin="4,0,0,0" ControlBoxMargin="0,0,16,0">
+   <opnx:OpnxTitlebar.TitleContent><StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
+    <Border Width="9" Height="9" CornerRadius="2" Background="{DynamicResource Common.Brush.Accent}" Margin="0,0,12,0"/>
+    <TextBlock Text="OPNX" FontSize="16" FontWeight="Bold"/><TextBlock Text=" /  YOLO" Foreground="{DynamicResource Common.Brush.Muted}" FontSize="12" VerticalAlignment="Center"/>
+   </StackPanel></opnx:OpnxTitlebar.TitleContent>
+  </opnx:OpnxTitlebar>
+  <DockPanel Grid.Row="1" Margin="24,16">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+    <opnx:OpnxComboBox x:Name="ThemeBox" Width="155" Margin="0,0,10,0" SelectionChanged="ThemeChanged" ToolTip="Theme"/>
+    <opnx:OpnxComboBox x:Name="AccentBox" Width="100" SelectionChanged="ThemeChanged" ToolTip="Accent color"/>
+   </StackPanel>
+   <TextBlock Text="YOLO image analysis" FontSize="26" FontWeight="SemiBold"/>
+  </DockPanel>
+  <Grid Grid.Row="2" Margin="24,0,24,14">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+   <Border Style="{StaticResource Card}" Width="Auto" Margin="0,0,16,0" VerticalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel x:Name="Inputs">
+     <TextBlock Text="Model version" Margin="0,0,0,6"/>
+     <opnx:OpnxComboBox x:Name="VersionBox" SelectionChanged="VersionChanged"/>
+     <TextBlock Text="Task" Margin="0,14,0,6"/>
+     <opnx:OpnxComboBox x:Name="TaskBox" SelectionChanged="TaskChanged" ToolTip="None uses the model task metadata. Without metadata, detection is used."/>
+     <TextBlock Text="Device" Margin="0,14,0,6"/>
+     <opnx:OpnxComboBox x:Name="DeviceBox" SelectionChanged="TaskChanged"/>
+     <TextBlock Text="Trained model (.onnx)" Margin="0,14,0,6"/>
+     <DockPanel>
+      <opnx:OpnxButton DockPanel.Dock="Right" Content="Browse" Click="SelectModel" Margin="8,0,0,0"/>
+      <opnx:OpnxTextBox x:Name="ModelFile" IsReadOnly="True" ClearButtonEnabled="False" PlaceholderText="Select model"/>
+     </DockPanel>
+     <TextBlock Text="Image" Margin="0,14,0,6"/>
+     <DockPanel>
+      <opnx:OpnxButton DockPanel.Dock="Right" Content="Browse" Click="SelectImage" Margin="8,0,0,0"/>
+      <opnx:OpnxTextBox x:Name="ImageFile" IsReadOnly="True" ClearButtonEnabled="False" PlaceholderText="Select image"/>
+     </DockPanel>
+     <opnx:OpnxButton x:Name="RunButton" Content="Analyze" Style="{StaticResource PrimaryButton}"
+      IsEnabled="False" Click="Analyze" Margin="0,18,0,0"/>
+     <TextBlock x:Name="Status" Text="Select an ONNX model and an image." TextWrapping="Wrap"
+      Margin="0,12,0,0" Foreground="{DynamicResource Common.Brush.Muted}"/>
+    </StackPanel>
+    </ScrollViewer>
+   </Border>
+
+   <Border Grid.Column="1" Style="{StaticResource Card}" Width="Auto" Margin="0" Padding="0" ClipToBounds="True" VerticalAlignment="Stretch">
+    <opnx:OpnxImageViewer x:Name="Preview" Background="#090F17" Margin="3"/>
+   </Border>
+  </Grid>
+
+  <Border Grid.Row="3" Style="{StaticResource Card}" Width="Auto" Margin="24,0,24,18" Padding="14,10" VerticalAlignment="Stretch">
+   <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6" >
+     <opnx:OpnxButton DockPanel.Dock="Right" Content="Clear" Click="ClearLog" MinHeight="26" Padding="10,2"/>
+     <TextBlock Text="Execution log" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ListBox x:Name="Log" Background="Transparent" BorderThickness="0"
+     Foreground="{DynamicResource Common.Brush.Foreground}" FontFamily="Consolas" FontSize="12"
+     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+     <ListBox.ItemTemplate>
+      <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+   </DockPanel>
+  </Border>
+ </Grid>
+</Window>
