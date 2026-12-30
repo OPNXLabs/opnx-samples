@@ -30,6 +30,12 @@ Users must review the license and third-party notices distributed with each OPNX
 
 `OPNX.Samples.2DMap` uses the central UI version and obtains Lib transitively. Check the restored UI package manifest and notices for its exact dependency graph.
 
+## OPNX.AI And YOLO Source Sample
+
+`OPNX.Samples.Yolo.csproj` directly references OPNX.AI `0.1.0-preview.20261230.1` and OpenCvSharp4.runtime.win `4.13.0.20261107`. See the [AI license](https://github.com/OPNXLabs/opnx-ai/blob/master/LICENSE) and [AI third-party notices](https://github.com/OPNXLabs/opnx-ai/blob/master/THIRD-PARTY-NOTICES.md). Preserve the exact restored OpenCvSharp and ONNX Runtime native notices; source declarations and the consuming application's graph can differ. Models and weights are user-supplied under separate terms. Tracking and re-ID are not provided.
+
+This ninth source sample is not in the eight-sample `samples-20261215` ZIP or its verification record. This documentation update does not regenerate existing archives.
+
 ## Version Scope
 
 The default versions above match `Directory.Build.props`; the sample projects use those defaults. These packages use FFmpeg.AutoGen 9.0.1.1 and include WebRTC dependencies through the aggregate Lib package. Match the native runtimes to the exact restored dependency graph.

@@ -12,9 +12,13 @@ Build video solutions for your industry with your C#/.NET skills, even with limi
 
 Use the external coding AI tools you prefer; OPNX does not include an AI coding assistant.
 
-**[Download Windows x64 samples](https://github.com/OPNXLabs/opnx-samples/releases)**
+**[Download Windows x64 samples](https://github.com/OPNXLabs/opnx-samples/releases/tag/samples-20261215)**
 
 Open a release and select `OPNX.Samples-win-x64.zip` under **Assets**.
+
+For a camera-free trial, **extract the entire ZIP**, then run the EXE in a sample folder. Choose **Generated RTSP demo** in RtspViewer or **Demo** in WebRtcViewer; use **Open in default browser** to try your default browser. WebView2 Runtime must already be installed. A real camera URL is optional. RtspViewer requests consent to download FFmpeg if missing; the complete first-download-to-playback path on an external PC has not been verified. If video setup is unavailable, try PlaybackTimeline with simulated events and generated thumbnails.
+
+There are nine source samples; the December 15 ZIP contains the original eight. Run the added [YOLO image sample](https://github.com/OPNXLabs/opnx-samples#run-yolo-image-analysis) from source with the .NET 10 SDK and an ONNX model/image you are entitled to use. Models, weights and tracking are not included.
 
 [Choose a sample](#choose-a-starting-point) · [Build](#build) · [Discuss a project](#video-integration-and-custom-development)
 
@@ -86,6 +90,7 @@ The samples demonstrate individual SDK capabilities and provide starting points 
 | --- | --- |
 | [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) | C#/.NET video pipelines, streaming, networking and data infrastructure |
 | [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) | Windows WPF controls for monitoring and video review |
+| [OPNX.AI](https://github.com/OPNXLabs/opnx-ai) | ONNX YOLO inference with detection, segmentation, pose, oriented boxes and classification results |
 | [OPNX Samples](https://github.com/OPNXLabs/opnx-samples) | Runnable entry points for evaluating individual SDK capabilities |
 | OPNX.V | A closed-source distributed VMS/NVR product with its core v1.0 functionality implemented, demonstrating the practical application of OPNX SDK |
 
@@ -230,7 +235,7 @@ RTSP input and browser player before connection.
 dotnet run --project src/OPNX.Samples.WebRtcViewer
 ```
 
-Windows, .NET 10 and the Microsoft Edge WebView2 Runtime are required. Enter an `rtsp://` URL, optional account and password, then choose **Connect**. Use **Stop** to disconnect the source and all players. **Open browser** opens the same player in your default browser (Chrome/Edge recommended); the desktop application must remain running.
+Windows, .NET 10 and the Microsoft Edge WebView2 Runtime are required. Enter an `rtsp://` URL, optional account and password, then choose **Connect**. Use **Stop** to disconnect the source and all players. **Open in default browser** opens the same player in your default browser (Chrome/Edge recommended); the desktop application must remain running.
 
 This sample uses OPNX.Lib RTSP-over-TCP input and WebRTC H.264 output, with a native HTML `<video>` player embedded through WebView2. It requires no FFmpeg binaries. Select an H.264 camera stream compatible with the negotiated browser profile; H.265 transcoding and audio forwarding are not included. The player shows received resolution, FPS and bitrate. A newly connected player waits for the next keyframe. Up to four local players can connect.
 
@@ -364,6 +369,7 @@ All samples use NuGet package references rather than local OPNX source projects.
 
 - `OPNX.Lib`: `0.1.0-preview.20261215.1`
 - `OPNX.UI.WPF`: `0.1.0-preview.20261215.1`
+- `OPNX.AI`: `0.1.0-preview.20261230.1` — YOLO source sample only
 
 Both versions are published on NuGet.org. Default builds use their current APIs, including selectable timeline events, generated thumbnail previews and the generated loopback RTSP demo. Sibling-source references remain opt-in.
 
@@ -381,7 +387,7 @@ Default OPNX package versions are managed centrally in [Directory.Build.props](D
 
 ## Current SDK And Sample Versions
 
-This repository provides eight NuGet-based samples. Available APIs depend on the selected package versions; the samples do not demonstrate every feature in current Lib/UI source.
+This repository provides nine source samples using NuGet packages; the December 15 ZIP contains the original eight. Available APIs depend on the selected package versions; the samples do not demonstrate every feature in current Lib/UI source.
 
 | Current SDK source capability | This sample repository |
 | --- | --- |

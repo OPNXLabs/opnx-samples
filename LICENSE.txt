@@ -7,7 +7,7 @@ This English version is the legally controlling version of this license. Any tra
 
 Important Third-Party Notice
 
-This license applies only to OPNX-owned sample code and documentation in this repository. OPNX.Lib, OPNX.UI, FFmpeg, NuGet packages, native runtimes, and other third-party components remain subject to their own license terms. Publishing these samples does not grant any commercial, redistribution, patent, trademark, or other rights to those components.
+This license applies only to OPNX-owned sample code and documentation in this repository. OPNX.Lib, OPNX.UI, OPNX.AI, FFmpeg, NuGet packages, native runtimes, and other third-party components remain subject to their own license terms. Publishing these samples does not grant any commercial, redistribution, patent, trademark, or other rights to those components.
 
 Acceptance
 

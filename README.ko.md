@@ -12,9 +12,13 @@ YOLO 이미지 분석과 RTSP·WebRTC 영상 표시부터 다채널 타임라인
 
 코딩 AI는 개발자가 선택하는 외부 도구이며, OPNX에 내장된 기능이 아닙니다.
 
-**[Windows x64 샘플 다운로드](https://github.com/OPNXLabs/opnx-samples/releases)**
+**[Windows x64 샘플 다운로드](https://github.com/OPNXLabs/opnx-samples/releases/tag/samples-20261215)**
 
 릴리스의 **Assets**에서 `OPNX.Samples-win-x64.zip`을 받으세요.
+
+카메라 없이 체험하려면 ZIP **전체를 압축 해제**한 후 샘플 폴더의 EXE를 실행하세요. RtspViewer에서 **Generated RTSP demo**, WebRtcViewer에서 **Demo**를 선택하고 **Open in default browser**로 기본 브라우저에서 확인할 수 있습니다. WebView2 Runtime은 미리 설치되어 있어야 합니다. 실제 카메라 URL 입력은 선택 사항입니다. RTSP는 FFmpeg가 없으면 최초 다운로드 동의를 요청하며, 외부 PC에서 최초 다운로드부터 재생까지의 전체 경로는 미검증입니다. 영상 실행이 어려우면 PlaybackTimeline의 모의 데이터·생성 썸네일을 먼저 확인하세요.
+
+현재 소스 예제는 9개이고 위 12/15 ZIP은 기존 8개입니다. 추가된 [YOLO 이미지 분석](https://github.com/OPNXLabs/opnx-samples/blob/master/README.ko.md#yolo-이미지-분석-실행)은 .NET 10 SDK와 적법하게 준비한 ONNX 모델·이미지로 소스에서 실행합니다. 모델·가중치·추적 기능은 포함하지 않습니다.
 
 [샘플 선택](#시작할-샘플을-선택하세요) · [빌드](#빌드) · [프로젝트 상담](#영상-연동과-맞춤-개발)
 
@@ -86,6 +90,7 @@ YOLO 이미지 분석과 RTSP·WebRTC 영상 표시부터 다채널 타임라인
 | --- | --- |
 | [OPNX.Lib](https://github.com/OPNXLabs/opnx-lib) | C#/.NET 영상 파이프라인, 스트리밍·네트워크·데이터 기반 |
 | [OPNX.UI](https://github.com/OPNXLabs/opnx-ui) | Windows WPF 관제·영상 확인 UI 컨트롤 |
+| [OPNX.AI](https://github.com/OPNXLabs/opnx-ai) | ONNX YOLO 모델 추론과 검출·분할·포즈·회전 박스·분류 결과 |
 | [OPNX Samples](https://github.com/OPNXLabs/opnx-samples) | SDK의 개별 기능을 실행해 보는 평가 진입점 |
 | OPNX.V | 1.0 핵심 기능 개발을 완료한 소스 비공개 분산형 VMS/NVR 제품이자 OPNX SDK의 실제 적용 사례 |
 
@@ -228,7 +233,7 @@ RTSP 입력과 연결 전 브라우저 플레이어 화면입니다.
 dotnet run --project src/OPNX.Samples.WebRtcViewer
 ```
 
-Windows, .NET 10, Microsoft Edge WebView2 Runtime이 필요합니다. `rtsp://` 주소와 필요한 경우 계정·비밀번호를 입력한 뒤 **Connect**를 누릅니다. **Stop**은 RTSP 소스와 모든 플레이어 연결을 종료합니다. **Open browser**로 기본 브라우저에서도 같은 플레이어를 열 수 있습니다(Chrome/Edge 권장). 데스크톱 앱은 실행 중이어야 합니다.
+Windows, .NET 10, Microsoft Edge WebView2 Runtime이 필요합니다. `rtsp://` 주소와 필요한 경우 계정·비밀번호를 입력한 뒤 **Connect**를 누릅니다. **Stop**은 RTSP 소스와 모든 플레이어 연결을 종료합니다. **Open in default browser**로 기본 브라우저에서도 같은 플레이어를 열 수 있습니다(Chrome/Edge 권장). 데스크톱 앱은 실행 중이어야 합니다.
 
 OPNX.Lib의 RTSP-over-TCP 수신과 WebRTC H.264 송출을 연결하고, WebView2 안의 HTML `<video>`로 재생합니다. FFmpeg DLL은 필요하지 않습니다. 브라우저와 협상한 프로파일에 맞는 H.264 카메라 스트림을 선택하세요. H.265 변환과 오디오 전달은 포함하지 않습니다. 플레이어에는 수신 해상도·FPS·비트레이트가 표시됩니다. 새 플레이어는 다음 키프레임부터 재생하며 로컬 플레이어는 최대 4개까지 연결할 수 있습니다.
 
@@ -362,6 +367,7 @@ WebRtcViewer·PlaybackTimeline·ControlGallery·SystemMonitoring에는 FFmpeg �
 
 - `OPNX.Lib`: `0.1.0-preview.20261215.1`
 - `OPNX.UI.WPF`: `0.1.0-preview.20261215.1`
+- `OPNX.AI`: `0.1.0-preview.20261230.1` — YOLO 소스 샘플 전용
 
 두 버전 모두 NuGet.org에 게시됐습니다. 기본 빌드에서 타임라인 이벤트 개별 선택·생성 썸네일 미리보기·자체 생성 루프백 RTSP 등 최신 API를 사용합니다. 형제 SDK 소스 직접 참조는 선택적으로만 활성화됩니다.
 
